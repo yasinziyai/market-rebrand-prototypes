@@ -50,9 +50,9 @@ def script(path):
 
 def bundle(src):
     html = read(os.path.join(ROOT, src))
-    html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
+    html = re.sub(r'<link rel="stylesheet" href="([^"?]+)(?:\?[^"]*)?">',
                   lambda m: f"<style>\n{inline_css(os.path.join(ROOT, m.group(1)))}\n</style>", html)
-    return re.sub(r'<script src="([^"]+)"></script>', lambda m: script(os.path.join(ROOT, m.group(1))), html)
+    return re.sub(r'<script src="([^"?]+)(?:\?[^"]*)?"></script>', lambda m: script(os.path.join(ROOT, m.group(1))), html)
 
 
 os.makedirs(DIST, exist_ok=True)
