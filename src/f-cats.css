@@ -1,0 +1,11 @@
+/* =========================================================
+   F — E with the app's current category row, copied from
+   MarketCategorySquircle + homeSectionsComponent/Categories:
+   one sideways row of 60px squircles, name in grey below.
+   ========================================================= */
+.fcur { display: flex; gap: 8px; overflow-x: auto; padding: 0 26px; min-height: 100px; margin-top: 20px; scrollbar-width: none; }
+.fcur::-webkit-scrollbar { display: none; }
+.fcur-t { flex: 0 0 60px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.fcur-sq { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.fcur-sq img { position: absolute; left: 0; bottom: 0; width: 100%; height: 54px; object-fit: contain; border-radius: 0 0 15px 15px; }
+.fcur-n { width: 80px; margin-top: 4px; font-size: 12px; color: #787471; text-align: center; line-height: 1.5; }

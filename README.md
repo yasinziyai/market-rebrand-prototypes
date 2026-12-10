@@ -8,7 +8,8 @@ Open `index.html` to see all prototypes side by side and clickable. On GitHub Pa
 
 | File | Direction |
 | --- | --- |
-| `dist/E-quiet.html` | **E — Quiet (latest).** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
+| `dist/F-current-categories.html` | **F (latest).** E with the app's current category row: 60px squircles with a soft halo from the panel colour, copied from `MarketCategorySquircle`. |
+| `dist/E-quiet.html` | **E — Quiet.** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
 | `dist/D-merge.html` | **D.** C with B's header and a floating logo-blue tab bar. |
 | `dist/A-sky.html`, `dist/B-fresh.html`, `dist/C-deals.html` | The first three directions: A Sky, B Fresh and C Deals. |
 
@@ -35,6 +36,7 @@ Query params:
 - `src/app.js` holds the shared screens.
 - `src/app.css` holds the base styles and A–D.
 - `src/e-quiet.css` holds the styles for E.
+- `src/f-cats.css` holds the category row for F.
 - `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
 - `assets/` holds the fonts and the Hami card image, copied from the app.
 

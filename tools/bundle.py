@@ -14,6 +14,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DIST = os.path.join(ROOT, "dist")
 
 PAGES = {
+    "F-current-categories.html": "f-current-cats.html",
     "E-quiet.html": "e-quiet.html",
     "D-merge.html": "d-merge.html",
     "A-sky.html": "a-brand-blue.html",

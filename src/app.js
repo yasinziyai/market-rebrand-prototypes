@@ -1,7 +1,7 @@
 // Market rebrand prototype: the 4 tab screens (home, cart, orders, profile).
 // The variant is the <body> class (vA / vB / vC, vD = C with B's header and a
 // floating tab bar, vE = quiet: B's header, neutral surfaces, logo colours
-// only as thin accents); markup is shared and the
+// only as thin accents, vF = E with the app's current category row); markup is shared and the
 // look comes from src/app.css. State lives in localStorage per variant.
 (() => {
   const V = document.body.dataset.v;
@@ -375,13 +375,48 @@
       <img src="assets/images/hamicard-front.webp" alt="">
     </div>`;
 
-  const homeE = () => {
+  // F: E with the app's current category row (MarketCategorySquircle +
+  // homeSectionsComponent/Categories): 60px squircles, the panel colour
+  // mixed toward white with a soft centre halo, image on the floor.
+  const SQ = 60;
+  const squircle = (() => {
+    const r = SQ / 4, sl = r * 2, b = (r * Math.SQRT2) / 3, a = b * 2, c = r * (1 - 1 / Math.SQRT2), d = c;
+    return [`M ${SQ - sl} 0`, `c ${a} 0 ${a + b} 0 ${a + b + c} ${d}`, `c ${d} ${c} ${d} ${b + c} ${d} ${a + b + c}`, `L ${SQ} ${SQ - sl}`,
+      `c 0 ${a} 0 ${a + b} ${-d} ${a + b + c}`, `c ${-c} ${d} ${-(b + c)} ${d} ${-(a + b + c)} ${d}`, `L ${sl} ${SQ}`,
+      `c ${-a} 0 ${-(a + b)} 0 ${-(a + b + c)} ${-d}`, `c ${-d} ${-c} ${-d} ${-(b + c)} ${-d} ${-(a + b + c)}`, `L 0 ${sl}`,
+      `c 0 ${-a} 0 ${-(a + b)} ${d} ${-(a + b + c)}`, `c ${c} ${-d} ${b + c} ${-d} ${a + b + c} ${-d}`, "Z"].join(" ");
+  })();
+  const rgbOf = (h) => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
+  const toWhite = (x, k) => x.map((v) => v + (255 - v) * k);
+  const toBlack = (x, k) => x.map((v) => v * (1 - k));
+  const css = (x) => `rgb(${x.map(Math.round).join(",")})`;
+  const REF_BG = { "#7bbffa": "#DFEEFC", "#96eafd": "#EAF7FA", "#f78d68": "#F8CAC2" };
+  const REF_HALO = { "#f78d68": "#FF8E87" };
+  const halo = (color) => {
+    const k = color.toLowerCase();
+    const bg = REF_BG[k] ? rgbOf(REF_BG[k]) : toWhite(rgbOf(color), 0.795);
+    const hl = REF_HALO[k] ? rgbOf(REF_HALO[k]) : toBlack(toWhite(rgbOf(color), 0.3), 0.065);
+    const tail = Math.exp(-0.5 * (0.75 / 0.25) ** 2);
+    const stops = [];
+    for (let i = 0; i <= 12; i++) {
+      const r = (0.75 * i) / 12;
+      const st = (0.24 * (Math.exp(-0.5 * (r / 0.25) ** 2) - tail)) / (1 - tail);
+      const e = Math.max(0, Math.min(1, (r - 0.3) / 0.2)), ew = 0.24 * e * e * (3 - 2 * e);
+      stops.push(`${css(bg.map((v, j) => v + (hl[j] - v) * st + (255 - v) * ew))} ${((i / 12) * 100).toFixed(1)}%`);
+    }
+    return `radial-gradient(ellipse ${SQ * 0.75}px ${SQ * 0.75}px at 50% 50%, ${stops.join(", ")})`;
+  };
+  const catsF = () => `
+    <div class="fcur">${D.categories.map((c) => `
+      <div class="fcur-t"><span class="fcur-sq" style="clip-path:path('${squircle}');background:${halo(c.color || "#7ED882")}"><img src="${c.img}" loading="lazy" alt=""></span><span class="fcur-n">${c.name}</span></div>`).join("")}</div>`;
+
+  const homeE = (cats = catsE) => {
     const hot = pkg("کالاهای پر تخفیف");
     let n = 0, sp = 0;
     return `
     ${headerB()}
     ${slider()}
-    ${catsE()}
+    ${cats()}
     ${orderStrip()}
     ${dealE(hot)}
     ${D.packages.filter((g) => g !== hot).map((g, i) => {
@@ -392,7 +427,7 @@
     }).join("")}`;
   };
 
-  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: homeE };
+  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF) };
   const home = () => HOMES[V]();
 
   // ---------- other tabs ----------
