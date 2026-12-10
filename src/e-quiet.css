@@ -1,0 +1,165 @@
+/* =========================================================
+   E — Quiet: B's white header, neutral surfaces and hairlines.
+   The logo blue and lime only run through the UI as thin
+   accents: links, counter numbers, progress lines, the active
+   tab. No coloured blocks, no heavy shadows.
+   ========================================================= */
+.vE { --bg: #F6F7F9; --well: #F6F7F9; --line: #ECEFF3; --sh: none; --hair: inset 0 0 0 1px var(--line); }
+.vE .dot { background: var(--red); }
+
+/* section heads */
+.vE .eh, .vE .sec-h { display: flex; align-items: center; justify-content: flex-start; gap: 8px; padding: 0 16px; margin-bottom: 12px; }
+.vE .eh h3, .vE .sec-h h3 { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+.vE .sec-h h3 .mor { font-family: Yekan, sans-serif; font-weight: 800; letter-spacing: 0; }
+.vE .sec-h .leaf { display: none; }
+.vE .eh a, .vE .sec-h a { margin-right: auto; color: var(--b600); font-size: 12px; font-weight: 700; display: flex; align-items: center; gap: 1px; }
+.esec { margin-top: 28px; }
+
+/* product card: no card, a white image well with a hairline */
+.vE .pc { flex: 0 0 136px; background: none; padding: 0; border-radius: 0; box-shadow: none; }
+.vE .pc .img, .vE .mini .img { background: #fff; border-radius: 18px; box-shadow: var(--hair); }
+.vE .pc .nm { font-size: 12.5px; font-weight: 500; margin: 8px 2px 0; }
+.vE .pc .meta { margin: 0 2px; }
+.vE .pc .meta .low { color: #C2410C; font-weight: 600; }
+.vE .pc .pr { margin: 4px 2px 0; min-height: 36px; }
+.vE .pc .pr b { font-size: 14.5px; font-weight: 800; }
+.vE .off { top: 8px; right: 8px; background: var(--red50); color: #D63A2B; font-size: 10.5px; font-weight: 800; padding: 2px 6px 1px; border-radius: 8px; }
+
+/* counter: white round button, opens into a white pill; only the
+   plus and the number carry the logo blue */
+.vE .add { bottom: 8px; left: 8px; width: 32px; height: 32px; border-radius: 50%; background: #fff; color: var(--b600);
+  box-shadow: 0 0 0 1px var(--line), 0 4px 10px -4px rgba(20, 33, 58, .18); }
+.vE .ctr { bottom: 8px; left: 8px; right: auto; height: 32px; gap: 2px; padding: 0 2px; border-radius: 16px; background: #fff; color: var(--ink2);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 14px -6px rgba(20, 33, 58, .22); animation: none; }
+.vE .ctr button { width: 28px; height: 28px; border-radius: 50%; background: none; color: var(--ink2); }
+.vE .ctr button[data-add] { color: var(--b600); }
+.vE .ctr span { min-width: 20px; text-align: center; color: var(--b600); font-size: 13.5px; font-weight: 800; }
+.vE .mini .add { width: 28px; height: 28px; bottom: 6px; left: 6px; }
+.vE .mini .ctr { height: 28px; bottom: 6px; left: 6px; right: 6px; justify-content: space-between; }
+.vE .mini .ctr button { width: 24px; height: 24px; }
+.vE .mini .nm { font-weight: 500; }
+.vE .mini .mp { font-size: 13px; font-weight: 800; }
+.vE .mini .off { top: 6px; right: 6px; }
+
+/* slider */
+.vE .sl { box-shadow: none; border-radius: 18px; }
+.vE .dots i { width: 5px; height: 5px; }
+.vE .dots i.on { width: 14px; }
+
+/* categories: neutral tiles, no pastel */
+.ecats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 6px; padding: 22px 12px 0; }
+.ecat { display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 600; color: var(--ink2); text-align: center; line-height: 1.4; cursor: pointer; }
+.ei { width: 68px; height: 68px; border-radius: 22px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c, #E5E8EB) 13%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, #E5E8EB) 18%, #fff); }
+.ei img { width: 76%; height: 76%; object-fit: contain; }
+.ecat.all .ei { color: var(--b600); }
+
+/* order strip: a hairline card with a 3px lime progress line */
+.vE .ostrip { margin: 22px 16px 0; padding: 12px; border-radius: 18px; box-shadow: var(--hair); }
+.vE .o-ic { width: 42px; height: 42px; border-radius: 13px; background: var(--bg); color: var(--b600); }
+.vE .o-bar { height: 3px; }
+.vE .o-bar i { background: var(--l500); }
+.vE .o-go { color: var(--muted); }
+
+/* deal timer: a quiet chip with a blinking red dot */
+.etimer { display: inline-flex; align-items: center; gap: 1px; direction: ltr; font-size: 12px; font-weight: 800; color: var(--ink2); background: #fff; box-shadow: var(--hair); padding: 3px 8px; border-radius: 9px; }
+.etimer b { min-width: 16px; text-align: center; font-weight: 800; }
+.etimer i { width: 6px; height: 6px; border-radius: 3px; background: var(--red); margin-left: 6px; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+
+/* grid package: one white surface with a hairline */
+.egrid { margin: 28px 12px 0; padding-top: 16px; background: #fff; border-radius: 22px; box-shadow: var(--hair); overflow: hidden; }
+.egrid .eh { padding: 0 14px; }
+.egrid .g3 { padding: 0 12px; gap: 14px 8px; }
+.egrid .mini .img { background: var(--bg); box-shadow: none; }
+.egrid-more { width: 100%; height: 46px; margin-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: center; gap: 2px; color: var(--b600); font-size: 12.5px; font-weight: 700; }
+
+/* Backend colours (package bg, category colour) arrive as --c and are
+   only ever used mixed toward white, or toward ink for text. */
+
+/* special A: a softly tinted band with the panel art in the corner */
+.eband { position: relative; margin: 30px 12px 0; padding: 18px 0 0; border-radius: 26px; overflow: hidden;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--c) 11%, #fff), color-mix(in srgb, var(--c) 4%, #fff) 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 14%, #fff); }
+.eband-art { position: absolute; top: 6px; left: 10px; width: 96px; height: 70px; object-fit: contain; }
+.eband-h { position: relative; padding: 0 16px; min-height: 52px; margin-bottom: 14px; }
+.eband-h h3 { font-size: 17px; font-weight: 900; color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+.eband-h small { display: block; font-size: 11.5px; color: color-mix(in srgb, var(--c) 40%, var(--muted)); margin-top: 2px; }
+.eband .hs { padding: 0 12px 4px; }
+.eband-more { display: flex; align-items: center; justify-content: center; gap: 2px; height: 46px; margin-top: 10px; font-size: 12.5px; font-weight: 800;
+  color: color-mix(in srgb, var(--c) 72%, var(--ink)); border-top: 1px solid color-mix(in srgb, var(--c) 12%, #fff); }
+
+/* special B: a tinted intro tile leads the product row */
+.eintro { flex: 0 0 136px; position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 14px 12px; border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 14%, #fff); }
+.eintro h3 { font-size: 16px; font-weight: 900; line-height: 1.5; color: color-mix(in srgb, var(--c) 72%, var(--ink)); }
+.eintro span { display: inline-flex; align-items: center; gap: 1px; margin-top: 6px; font-size: 11.5px; font-weight: 800; color: color-mix(in srgb, var(--c) 60%, var(--ink2)); }
+.eintro img { width: 116px; height: 96px; object-fit: contain; margin: auto auto -4px -14px; }
+
+/* normal C: three-row compact list scrolling sideways */
+.elist { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); grid-auto-columns: 84%; gap: 8px 10px; overflow-x: auto; padding: 0 16px 4px; scrollbar-width: none; scroll-snap-type: x proximity; }
+.elist::-webkit-scrollbar { display: none; }
+.eq { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; border-radius: 16px; background: #fff; box-shadow: var(--hair); scroll-snap-align: start; }
+.eq-img { width: 58px; height: 58px; flex-shrink: 0; border-radius: 12px; background: var(--bg); display: grid; place-items: center; }
+.eq-img img { width: 82%; height: 82%; object-fit: contain; mix-blend-mode: multiply; }
+.eq .nm { font-size: 12px; font-weight: 500; line-height: 1.6; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; }
+.eq-pr { display: flex; align-items: baseline; gap: 6px; margin-top: 3px; }
+.eq-pr s { color: var(--faint); font-size: 10.5px; }
+.eq-pr b { font-size: 13.5px; font-weight: 800; }
+.eq-pr b small { font-size: 10px; font-weight: 500; color: var(--muted); margin-right: 3px; }
+.vE .eq .add, .vE .eq .ctr { position: static; flex-shrink: 0; }
+
+/* reorder */
+.vE .ro { flex-basis: 72px; }
+.vE .ro-img { width: 72px; height: 72px; border-radius: 20px; background: #fff; box-shadow: var(--hair); }
+.vE .ro b { font-size: 11px; font-weight: 700; color: var(--ink2); }
+.vE .ro-add, .vE .ro-add.on { top: 48px; left: -4px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; color: var(--b600); font-weight: 800;
+  box-shadow: 0 0 0 1px var(--line), 0 4px 10px -4px rgba(20, 33, 58, .2); }
+
+/* club: hairline card, a thin lime thread on the start edge */
+.eclub { position: relative; margin: 28px 16px 0; display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 18px; background: #fff; box-shadow: var(--hair); overflow: hidden; }
+.eclub::before { content: ""; position: absolute; right: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px 0 0 3px; background: var(--l500); }
+.eclub b { display: block; font-size: 13.5px; font-weight: 800; }
+.eclub small { display: block; font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.eclub-go { display: inline-flex; align-items: center; gap: 1px; margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--b600); }
+.eclub img { width: 92px; border-radius: 7px; transform: rotate(-6deg); box-shadow: 0 8px 14px -8px rgba(0, 0, 0, .4); }
+
+/* floating white tab bar; active = logo blue + a lime thread on top */
+.vE .tabs { left: 16px; right: 16px; bottom: 16px; height: 64px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .97);
+  box-shadow: 0 0 0 1px var(--line), 0 14px 30px -16px rgba(20, 33, 58, .3); }
+.vE .tab { color: var(--muted); font-weight: 700; }
+.vE .tab.on { color: var(--b600); }
+.vE .tab.on svg { background: none; width: 22px; height: 22px; padding: 0; }
+.vE .tab.on::before { content: ""; position: absolute; top: -5px; width: 18px; height: 3px; border-radius: 0 0 3px 3px; background: var(--l500); }
+.vE .tab .cnt { top: 2px; }
+.vE .scroll { padding-bottom: 110px; }
+.vE .checkout { bottom: 90px; left: 16px; right: 16px; border-radius: 18px; border: 0; box-shadow: 0 0 0 1px var(--line), 0 10px 24px -16px rgba(20, 33, 58, .3); }
+
+/* other tabs */
+.vE .sub-hdr { background: #fff; box-shadow: 0 1px 0 var(--line); border-radius: 0 0 24px 24px; }
+.vE .icon-btn { background: var(--bg); --dotring: var(--bg); }
+.vE .ava { background: var(--l100); color: var(--l800); }
+.vE .pro-hdr { padding-bottom: 18px; }
+.vE .pro-hdr + .tiles { margin-top: 14px; }
+.vE .card, .vE .oc, .vE .menu, .vE .tile { box-shadow: var(--hair); }
+.vE .tile.t2 { background: #fff; color: var(--ink); }
+.vE .tile.t2 .k { color: var(--muted); opacity: 1; }
+.vE .tile .k svg { color: var(--b600); }
+.vE .tile.t2 .k svg { color: var(--l600); }
+.vE .mi .mic { background: var(--bg); color: var(--ink2); }
+.vE .chip { background: var(--bg); color: var(--ink2); font-weight: 700; }
+.vE .chip i { background: #fff; }
+.vE .chip.on { background: var(--b50); color: var(--b600); }
+.vE .chip.on i { background: #fff; }
+.vE .qty { gap: 2px; padding: 2px; border-radius: 16px; background: #fff; color: var(--b600); font-weight: 800; box-shadow: 0 0 0 1px var(--line); }
+.vE .qty button { border-radius: 50%; background: none; color: var(--ink2); }
+.vE .qty button[data-add] { color: var(--b600); }
+.vE .note { background: #fff; color: var(--ink2); box-shadow: var(--hair); }
+.vE .note svg { color: var(--l600); }
+.vE .pay.on { background: #fff; }
+.vE .pay .pi { background: var(--bg); color: var(--ink2); }
+.vE .pay.on .pi { color: var(--b600); }
+.vE .slot.on { background: #fff; }
+.vE .btn { box-shadow: none; font-weight: 800; }
+.vE .oc .acts .btn { background: #fff; color: var(--b600); box-shadow: inset 0 0 0 1px var(--b300); }
+.vE .track i { height: 3px; }

@@ -1,0 +1,41 @@
+# Madar Market rebrand — prototypes
+
+Prototypes of the market's four main tabs (home, cart, orders, profile) in the new logo colours: blue `#2F6DB3` and lime `#9EC65B`. The catalogue is a snapshot of the live market API: slider, categories, and 15 packages.
+
+**For viewing or sharing, use the files in `dist/`.** Each one is a single self-contained `.html` file with fonts, styles, scripts and the Hami card image inlined. Product images still load from the market's storage. After editing the sources, rebuild with `python3 tools/bundle.py`.
+
+Open `index.html` to see all prototypes side by side and clickable. On GitHub Pages it works as is.
+
+| File | Direction |
+| --- | --- |
+| `dist/E-quiet.html` | **E — Quiet (latest).** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
+| `dist/D-merge.html` | **D.** C with B's header and a floating logo-blue tab bar. |
+| `dist/A-sky.html`, `dist/B-fresh.html`, `dist/C-deals.html` | The first three directions: A Sky, B Fresh and C Deals. |
+
+Query params:
+- `?tab=home|cart|orders|profile` opens a given tab.
+- `?empty` starts with an empty cart.
+- `?still` turns off the slider autoplay.
+
+## E — Quiet
+
+![E](preview-e.png)
+
+## D — Merge
+
+![D](preview-d.png)
+
+## A / B / C
+
+![A B C](preview.png)
+
+## Sources
+
+- `*.html` are the page shells. Each variant is the `<body>` class.
+- `src/app.js` holds the shared screens.
+- `src/app.css` holds the base styles and A–D.
+- `src/e-quiet.css` holds the styles for E.
+- `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
+- `assets/` holds the fonts and the Hami card image, copied from the app.
+
+Cart, orders and profile need a signed-in user, so they reuse real products with mock order data.
