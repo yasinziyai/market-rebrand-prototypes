@@ -1,10 +1,10 @@
-@font-face { font-family: Yekan; font-weight: 400; src: url("../../assets/fonts/IRANYekanXFaNum-Regular.ttf"); }
-@font-face { font-family: Yekan; font-weight: 500; src: url("../../assets/fonts/IRANYekanXFaNum-Medium.ttf"); }
-@font-face { font-family: Yekan; font-weight: 600; src: url("../../assets/fonts/IRANYekanXFaNum-DemiBold.ttf"); }
-@font-face { font-family: Yekan; font-weight: 700; src: url("../../assets/fonts/IRANYekanXFaNum-Bold.ttf"); }
-@font-face { font-family: Yekan; font-weight: 800; src: url("../../assets/fonts/IRANYekanXFaNum-ExtraBold.ttf"); }
-@font-face { font-family: Yekan; font-weight: 900; src: url("../../assets/fonts/IRANYekanXFaNum-Black.ttf"); }
-@font-face { font-family: Morabba; src: url("../../assets/fonts/Morabba-Black.ttf"); }
+@font-face { font-family: Yekan; font-weight: 400; src: url("../assets/fonts/IRANYekanXFaNum-Regular.ttf"); }
+@font-face { font-family: Yekan; font-weight: 500; src: url("../assets/fonts/IRANYekanXFaNum-Medium.ttf"); }
+@font-face { font-family: Yekan; font-weight: 600; src: url("../assets/fonts/IRANYekanXFaNum-DemiBold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 700; src: url("../assets/fonts/IRANYekanXFaNum-Bold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 800; src: url("../assets/fonts/IRANYekanXFaNum-ExtraBold.ttf"); }
+@font-face { font-family: Yekan; font-weight: 900; src: url("../assets/fonts/IRANYekanXFaNum-Black.ttf"); }
+@font-face { font-family: Morabba; src: url("../assets/fonts/Morabba-Black.ttf"); }
 
 /* Brand: logo blue #2F6DB3 + logo lime #9EC65B, with sun yellow and
    tomato as the appetite accents (deals, discounts). */

@@ -387,6 +387,9 @@ img { display: block; }
 .vD .chip.on { background: var(--b600); color: #fff; }
 .vD .chip.on i { background: rgba(255, 255, 255, .2); }
 
+/* G: D without the quick chips (body is "vC vD vG"). */
+.vG .hB { padding-bottom: 16px; }
+
 </style>
 </head>
 <body class="vC vD" data-v="vD">
@@ -649,7 +652,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     ${slider()}
     ${body()}`;
 
-  const headerB = () => `
+  const headerB = (quick = true) => `
     <header class="hB">
       <div class="top">
         <span class="brandB">${mark(26)}</span>
@@ -660,7 +663,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
         <button class="round">${ic("bell", 20)}<i class="dot"></i></button>
       </div>
       ${search()}
-      <div class="quick">${QUICK.map(([e, t]) => `<span class="q"><i>${e}</i>${t}</span>`).join("")}</div>
+      ${quick ? `<div class="quick">${QUICK.map(([e, t]) => `<span class="q"><i>${e}</i>${t}</span>`).join("")}</div>` : ""}
     </header>`;
 
   const homeB = () => `
@@ -700,6 +703,18 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     const hot = pkg("کالاهای پر تخفیف");
     return `
     ${headerB()}
+    ${bubbles()}
+    ${deal(hot)}
+    ${orderStrip()}
+    ${slider()}
+    ${body(hot)}`;
+  };
+
+  // G: D without the quick chips under the search.
+  const homeG = () => {
+    const hot = pkg("کالاهای پر تخفیف");
+    return `
+    ${headerB(false)}
     ${bubbles()}
     ${deal(hot)}
     ${orderStrip()}
@@ -826,7 +841,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     }).join("")}`;
   };
 
-  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF) };
+  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG };
   const home = () => HOMES[V]();
 
   // ---------- other tabs ----------
