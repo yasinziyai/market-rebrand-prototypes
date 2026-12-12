@@ -389,8 +389,6 @@ img { display: block; }
 
 /* G: D without the quick chips (body is "vC vD vG"). */
 .vG .hB { padding-bottom: 16px; }
-/* G: D without the quick chips (body is "vC vD vG"). */
-.vG .hB { padding-bottom: 16px; }
 /* G: E's floating white tab bar; active = logo blue + a lime thread on top */
 .vG .tabs { left: 16px; right: 16px; bottom: 16px; height: 64px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .97);
   box-shadow: 0 0 0 1px #ECEFF3, 0 14px 30px -16px rgba(20, 33, 58, .3); }
@@ -400,6 +398,26 @@ img { display: block; }
 .vG .tab.on::before { content: ""; position: absolute; top: -5px; width: 18px; height: 3px; border-radius: 0 0 3px 3px; background: var(--l500); }
 .vG .tab .cnt { top: 2px; }
 .vG .checkout { bottom: 90px; left: 16px; right: 16px; border-radius: 18px; }
+/* G: the current category row with even spacing. Each column is as wide as
+   its label, so names never spill into the next tile. */
+.vG .fcur { gap: 6px; padding: 0 16px; margin-top: 18px; min-height: 0; }
+.vG .fcur-t { flex: 0 0 68px; }
+.vG .fcur-n { width: 100%; margin-top: 6px; font-size: 11.5px; line-height: 1.45; color: #5F6470;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+</style>
+<style>
+/* =========================================================
+   F — E with the app's current category row, copied from
+   MarketCategorySquircle + homeSectionsComponent/Categories:
+   one sideways row of 60px squircles, name in grey below.
+   ========================================================= */
+.fcur { display: flex; gap: 8px; overflow-x: auto; padding: 0 26px; min-height: 100px; margin-top: 20px; scrollbar-width: none; }
+.fcur::-webkit-scrollbar { display: none; }
+.fcur-t { flex: 0 0 60px; display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+.fcur-sq { position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+.fcur-sq img { position: absolute; left: 0; bottom: 0; width: 100%; height: 54px; object-fit: contain; border-radius: 0 0 15px 15px; }
+.fcur-n { width: 80px; margin-top: 4px; font-size: 12px; color: #787471; text-align: center; line-height: 1.5; }
 
 </style>
 </head>
@@ -721,12 +739,12 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     ${body(hot)}`;
   };
 
-  // G: D without the quick chips under the search.
+  // G: D without the quick chips, with the app's current category row.
   const homeG = () => {
     const hot = pkg("کالاهای پر تخفیف");
     return `
     ${headerB(false)}
-    ${bubbles()}
+    ${catsF()}
     ${deal(hot)}
     ${orderStrip()}
     ${slider()}

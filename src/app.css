@@ -382,8 +382,6 @@ img { display: block; }
 
 /* G: D without the quick chips (body is "vC vD vG"). */
 .vG .hB { padding-bottom: 16px; }
-/* G: D without the quick chips (body is "vC vD vG"). */
-.vG .hB { padding-bottom: 16px; }
 /* G: E's floating white tab bar; active = logo blue + a lime thread on top */
 .vG .tabs { left: 16px; right: 16px; bottom: 16px; height: 64px; padding: 6px; border-radius: 22px; background: rgba(255, 255, 255, .97);
   box-shadow: 0 0 0 1px #ECEFF3, 0 14px 30px -16px rgba(20, 33, 58, .3); }
@@ -393,3 +391,9 @@ img { display: block; }
 .vG .tab.on::before { content: ""; position: absolute; top: -5px; width: 18px; height: 3px; border-radius: 0 0 3px 3px; background: var(--l500); }
 .vG .tab .cnt { top: 2px; }
 .vG .checkout { bottom: 90px; left: 16px; right: 16px; border-radius: 18px; }
+/* G: the current category row with even spacing. Each column is as wide as
+   its label, so names never spill into the next tile. */
+.vG .fcur { gap: 6px; padding: 0 16px; margin-top: 18px; min-height: 0; }
+.vG .fcur-t { flex: 0 0 68px; }
+.vG .fcur-n { width: 100%; margin-top: 6px; font-size: 11.5px; line-height: 1.45; color: #5F6470;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

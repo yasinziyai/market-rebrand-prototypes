@@ -308,12 +308,12 @@
     ${body(hot)}`;
   };
 
-  // G: D without the quick chips under the search.
+  // G: D without the quick chips, with the app's current category row.
   const homeG = () => {
     const hot = pkg("کالاهای پر تخفیف");
     return `
     ${headerB(false)}
-    ${bubbles()}
+    ${catsF()}
     ${deal(hot)}
     ${orderStrip()}
     ${slider()}
