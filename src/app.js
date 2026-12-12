@@ -250,7 +250,7 @@
     ${slider()}
     ${body()}`;
 
-  const headerB = () => `
+  const headerB = (quick = true) => `
     <header class="hB">
       <div class="top">
         <span class="brandB">${mark(26)}</span>
@@ -261,7 +261,7 @@
         <button class="round">${ic("bell", 20)}<i class="dot"></i></button>
       </div>
       ${search()}
-      <div class="quick">${QUICK.map(([e, t]) => `<span class="q"><i>${e}</i>${t}</span>`).join("")}</div>
+      ${quick ? `<div class="quick">${QUICK.map(([e, t]) => `<span class="q"><i>${e}</i>${t}</span>`).join("")}</div>` : ""}
     </header>`;
 
   const homeB = () => `
@@ -301,6 +301,18 @@
     const hot = pkg("کالاهای پر تخفیف");
     return `
     ${headerB()}
+    ${bubbles()}
+    ${deal(hot)}
+    ${orderStrip()}
+    ${slider()}
+    ${body(hot)}`;
+  };
+
+  // G: D without the quick chips under the search.
+  const homeG = () => {
+    const hot = pkg("کالاهای پر تخفیف");
+    return `
+    ${headerB(false)}
     ${bubbles()}
     ${deal(hot)}
     ${orderStrip()}
@@ -427,7 +439,7 @@
     }).join("")}`;
   };
 
-  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF) };
+  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG };
   const home = () => HOMES[V]();
 
   // ---------- other tabs ----------

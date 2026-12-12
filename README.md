@@ -8,7 +8,8 @@ Open `index.html` to see all prototypes side by side and clickable. On GitHub Pa
 
 | File | Direction |
 | --- | --- |
-| `dist/F-current-categories.html` | **F (latest).** E with the app's current category row: 60px squircles with a soft halo from the panel colour, copied from `MarketCategorySquircle`. |
+| `dist/G-sections.html` | **G (latest).** D's sections as they are (yellow deal with timer, panel-colour bands for specials, white 3×2 grid, Hami card banner), round category bubbles with a lime ring, a high-contrast blue add button. The quick chips under the search are removed. |
+| `dist/F-current-categories.html` | **F.** E with the app's current category row: 60px squircles with a soft halo from the panel colour, copied from `MarketCategorySquircle`. |
 | `dist/E-quiet.html` | **E — Quiet.** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
 | `dist/D-merge.html` | **D.** C with B's header and a floating logo-blue tab bar. |
 | `dist/A-sky.html`, `dist/B-fresh.html`, `dist/C-deals.html` | The first three directions: A Sky, B Fresh and C Deals. |
