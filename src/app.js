@@ -743,7 +743,12 @@
   }
 
   const TABS = [["home", "home", "خانه"], ["cart", "cart", "سبدخرید"], ["orders", "orders", "سفارشات"], ["profile", "user", "پروفایل"]];
-  const SCREENS = { home, cart, orders, profile };
+  // H brings its own cart and checkout (src/cart-h.js).
+  const EXT = PLP && window.MARKET_CART ? window.MARKET_CART({
+    S, P, D, byId, ic, fa, pimg, MOR, counter, hamiImg: "assets/images/hamicard-front.webp",
+    render: (keep) => render(keep), setTab: (t) => { S.tab = t; VIEWS.length = 0; render(false); },
+  }) : null;
+  const SCREENS = { home, cart: EXT ? EXT.screen : cart, orders, profile };
 
   const app = document.getElementById("app");
   let scrollTop = 0;
@@ -752,22 +757,24 @@
     scrollTop = keepScroll && sc ? sc.scrollTop : 0;
     const n = cartCount();
     app.innerHTML = `
-      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}
-      <nav class="tabs">${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
+      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}${EXT ? EXT.overlay() : ""}
+      <nav class="tabs" ${EXT && EXT.noTabs() ? "hidden" : ""}>${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
     app.querySelector(".scroll").scrollTop = scrollTop;
     const on = app.querySelector(".pcats .on");
     if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+    if (EXT) EXT.after();
     const input = app.querySelector("[data-input]");
     if (input && focusSearch) { focusSearch = false; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     save();
   };
 
+  if (EXT) EXT.bind(app);
   app.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-add],[data-sub],[data-slot],[data-pay],[data-of],[data-clear]" +
       (PLP ? ",[data-cat],[data-sec],[data-search],[data-back],[data-sub-cat],[data-sheet],[data-sheet-close],[data-sort],[data-q],[data-clear-recent]" : ""));
     if (!t) return;
     const d = t.dataset;
-    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; return render(false); }
+    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; if (EXT) EXT.onTab(); return render(false); }
     if (PLP && !d.add && !d.sub) {
       const top = view();
       if (d.cat) {

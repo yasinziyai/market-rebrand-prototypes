@@ -596,12 +596,891 @@ img { display: block; }
 @keyframes pup { from { transform: translateY(100%); } }
 
 </style>
+<style>
+/* =========================================================
+   H — cart and checkout. Same blocks as the app, drawn in H's
+   language: one white sheet for the item list instead of a card
+   per row, a receipt with a torn edge for the invoice, a drawn
+   map for the address, the Hami card itself where its price is
+   shown. Colour only where it means something: blue for actions
+   and the chosen thing, lime for "saved" and done, red for loss.
+   ========================================================= */
+.tabs[hidden] { display: none; }
+
+/* header */
+.chdr { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 54px 16px 16px; background: #fff; border-radius: 0 0 24px 24px; box-shadow: 0 10px 30px -24px rgba(20, 45, 90, .4); }
+.chdr h1 { flex: 1; font-size: 17px; font-weight: 800; color: var(--ink); }
+.chdr h1 small { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 2px; }
+.cclear { display: flex; align-items: center; gap: 5px; height: 36px; padding: 0 12px; border-radius: 12px; color: #D63A2B; background: var(--red50); font-size: 12px; font-weight: 700; }
+.chdr.ck { padding-bottom: 14px; }
+
+/* payment-method warning */
+.cnote-warn { display: flex; gap: 8px; align-items: flex-start; margin: 16px 16px 0; padding: 12px 14px; border-radius: 16px; background: #FFF7ED; color: #92400E; font-size: 12px; line-height: 1.8; box-shadow: inset 0 0 0 1px #FED7AA; }
+.cnote-warn svg { flex-shrink: 0; margin-top: 2px; }
+
+/* item list: one sheet, rows split by hairlines */
+.clist { margin: 16px 16px 0; padding: 0 14px; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
+.crow { position: relative; display: flex; flex-wrap: wrap; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.crow:last-child { border-bottom: 0; }
+.cimg { position: relative; flex-shrink: 0; width: 78px; height: 78px; border-radius: 18px; background: var(--well); display: grid; place-items: center; }
+.cimg img { width: 80%; height: 80%; object-fit: contain; mix-blend-mode: multiply; }
+.coff { position: absolute; top: -4px; right: -4px; padding: 2px 6px 1px; border-radius: 8px; background: var(--red); color: #fff; font-size: 10.5px; font-weight: 800; box-shadow: 0 0 0 2px #fff; }
+.cbody { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ctag { align-self: flex-start; margin-bottom: 4px; padding: 1px 8px; border-radius: 7px; background: var(--bg); color: var(--ink2); font-size: 10.5px; font-weight: 700; }
+.cnm { font-size: 12.5px; font-weight: 600; line-height: 1.7; color: var(--ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.cbot { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 8px; }
+.cpr { display: flex; flex-direction: column; }
+.cpr s { font-size: 11px; color: var(--faint); }
+.cpr b { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.cwal b small, .cpr b small, .chami b small, .crec-c b small, .crr b small, .cbar b small, .csim-c b small { font-size: 10px; font-weight: 500; color: var(--muted); margin-right: 3px; }
+
+/* counter: a quiet grey pill; the plus is the only blue thing in it */
+.cqty { display: flex; align-items: center; height: 36px; padding: 0 3px; border-radius: 13px; background: var(--bg); }
+.cqty button { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; color: var(--ink2); }
+.cqty button:first-child { background: #fff; color: var(--b600); box-shadow: 0 2px 6px -2px rgba(20, 45, 90, .25); }
+.cqty button:disabled { opacity: .4; box-shadow: none; }
+.cqty span { min-width: 34px; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.cqty b { font-size: 14px; font-weight: 800; color: var(--ink); }
+.cqty small { font-size: 9px; color: var(--muted); }
+
+/* undo: the row is going; a ring counts the 4 seconds down */
+.cundo { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 6px 0 12px; border-radius: 13px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+.cring { position: relative; width: 26px; height: 26px; display: grid; place-items: center; }
+.cring svg { position: absolute; inset: 0; transform: rotate(-90deg) scaleX(-1); }
+.cring circle { fill: none; stroke: rgba(255, 255, 255, .2); stroke-width: 2.4; }
+.cring .p { stroke: var(--l500); stroke-dasharray: 63; stroke-dashoffset: 0; stroke-linecap: round; animation: unring linear forwards; }
+.cring b { font-size: 10.5px; font-weight: 800; }
+@keyframes unring { to { stroke-dashoffset: 63; } }
+
+/* Hami card price: the card itself, not an icon */
+.chami { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 10px 6px 8px; border-radius: 12px; background: linear-gradient(90deg, #EEF5FD, #F5F9FE); }
+.chami img { width: 30px; border-radius: 3px; transform: rotate(-8deg); box-shadow: 0 3px 6px -3px rgba(0, 0, 0, .5); }
+.chami span { flex: 1; font-size: 11.5px; font-weight: 700; color: var(--b700); }
+.chami b { font-size: 13px; font-weight: 800; color: var(--b700); }
+
+/* low stock and out of stock */
+.cwarn { flex-basis: 100%; display: flex; gap: 6px; margin: 0; font-size: 11px; line-height: 1.8; color: #D63A2B; }
+.cwarn svg { flex-shrink: 0; margin-top: 3px; }
+.crow.low .cimg { opacity: .55; }
+.cleft { font-size: 11.5px; font-weight: 700; color: #C2410C; }
+.crow.out .cimg { opacity: .5; filter: grayscale(1); }
+.crow.out .cnm { color: var(--muted); -webkit-line-clamp: 2; }
+.cna { font-size: 13px; font-weight: 800; color: var(--faint); }
+.cout-acts { display: flex; gap: 6px; }
+.csim { display: flex; align-items: center; gap: 3px; height: 32px; padding: 0 10px; border-radius: 11px; background: var(--b50); color: var(--b600); font-size: 11.5px; font-weight: 700; }
+.csim svg { transition: transform .2s; }
+.csim.on svg { transform: rotate(180deg); }
+.cdel { width: 32px; height: 32px; border-radius: 11px; display: grid; place-items: center; background: var(--red50); color: #D63A2B; }
+.csims { flex-basis: 100%; display: flex; gap: 8px; overflow-x: auto; margin: 2px -14px 0; padding: 2px 14px 4px; scrollbar-width: none; }
+.csims::-webkit-scrollbar { display: none; }
+.csim-c { flex: 0 0 224px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px; background: var(--bg); }
+.csim-i { flex-shrink: 0; width: 64px; height: 64px; border-radius: 12px; background: #fff; display: grid; place-items: center; }
+.csim-i img { width: 82%; height: 82%; object-fit: contain; }
+.csim-c > div { flex: 1; min-width: 0; }
+.csim-c .cnm { font-size: 11.5px; -webkit-line-clamp: 2; }
+.csim-c b { display: block; margin-top: 2px; font-size: 13px; font-weight: 800; }
+.csim-c button { flex-shrink: 0; width: 32px; height: 32px; border-radius: 11px; background: #fff; color: var(--b600); display: grid; place-items: center; box-shadow: 0 3px 10px -4px rgba(20, 45, 90, .35); }
+
+/* order note */
+.cacc { margin: 14px 16px 0; padding: 0 14px; border-radius: 20px; background: #fff; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
+.cacc-h { width: 100%; height: 54px; display: flex; align-items: center; justify-content: space-between; color: var(--ink2); }
+.cacc-h b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.cacc-h svg { transition: transform .2s; }
+.cacc.on .cacc-h svg { transform: rotate(180deg); }
+.cacc textarea { width: 100%; margin-bottom: 14px; padding: 12px; border: 0; border-radius: 14px; background: var(--bg); font: inherit; font-size: 12.5px; color: var(--ink); resize: none; outline: none; }
+.cacc textarea::placeholder { color: var(--muted); }
+.cacc textarea:focus { box-shadow: inset 0 0 0 1.5px var(--b300); }
+
+/* don't forget: a lime rail with the title running up it */
+.crec { display: flex; margin: 22px 0 0 0; padding: 0 16px 0 0; }
+.crec-rail { flex: 0 0 44px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px 0; border-radius: 18px; background: var(--l500); color: var(--l900); }
+.crec-rail h3 { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 17px; font-weight: 400; letter-spacing: 0; white-space: nowrap; }
+.crec-rail em { font-style: normal; color: #fff; }
+.crec-list { flex: 1; display: flex; gap: 10px; overflow-x: auto; padding: 0 10px 6px 16px; scrollbar-width: none; scroll-padding-inline: 10px; }
+.crec-list::-webkit-scrollbar { display: none; }
+.crec-c { flex: 0 0 122px; display: flex; flex-direction: column; padding: 6px 6px 10px; border-radius: 18px; background: #fff; box-shadow: 0 10px 22px -20px rgba(20, 45, 90, .6); }
+.crec-c .img { position: relative; height: 104px; border-radius: 13px; background: var(--well); display: grid; place-items: center; }
+.crec-c .img img { width: 80%; height: 80%; object-fit: contain; mix-blend-mode: multiply; }
+.crec-c .coff { top: 6px; right: 6px; box-shadow: none; }
+.crec-c s { min-height: 16px; margin: 8px 4px 0; font-size: 10.5px; color: var(--faint); }
+.crec-c b { margin: 0 4px; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.crec-c .add { bottom: 6px; left: 6px; }
+.crec-c .ctr { bottom: 6px; left: 6px; right: 6px; height: 30px; justify-content: space-between; }
+.crec-c .ctr button { width: 24px; height: 24px; }
+
+/* invoice: a paper receipt with a torn bottom edge */
+.crcpt { position: relative; margin: 22px 16px 0; padding: 18px 16px 24px; background: #fff; border-radius: 20px 20px 0 0;
+  filter: drop-shadow(0 8px 14px rgba(20, 45, 90, .08));
+  -webkit-mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x;
+          mask: radial-gradient(circle 7px at 50% 100%, transparent 98%, #000) 0 0 / 18px 100% repeat-x; }
+.crcpt h3 { font-size: 18px; font-weight: 400; color: var(--ink); margin-bottom: 6px; }
+.crr { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1.5px dashed var(--line); font-size: 12.5px; color: var(--ink2); }
+.crr:last-child { border-bottom: 0; }
+.crr span small { font-size: 11px; color: var(--muted); }
+.crr b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.crr.g span, .crr.g b, .crr.g b small { color: var(--l800); }
+
+/* bottom bar */
+.cpad { height: 100px; }
+.cpad.ck { height: 10px; }
+.cbar { position: absolute; left: 16px; right: 16px; bottom: 92px; z-index: 6; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 10px 10px 10px; padding-right: 16px; border-radius: 20px; background: #fff; box-shadow: 0 0 0 1px #ECEFF3, 0 14px 30px -16px rgba(20, 33, 58, .35); }
+.cbar small { display: block; font-size: 11px; color: var(--muted); }
+.cbar b { font-size: 17px; font-weight: 900; color: var(--ink); white-space: nowrap; }
+.cbar.ck { left: 0; right: 0; bottom: 0; padding: 14px 16px 26px 16px; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 30px -20px rgba(20, 45, 90, .35); }
+.cbtn { height: 48px; min-width: 140px; padding: 0 20px; border-radius: 15px; background: var(--b600); color: #fff; font-size: 13.5px; font-weight: 800; transition: transform .12s, opacity .2s; }
+.cbtn:active { transform: scale(.97); }
+.cbtn:disabled { opacity: .45; }
+.cbtn.dim { opacity: .65; }
+.cbtn.wide { width: 100%; margin-top: 18px; }
+.cbtn.ghost { background: #fff; color: var(--ink2); box-shadow: inset 0 0 0 1.5px var(--line); }
+.cbtn.danger { background: #E5483A; }
+.cbtn.light { background: #fff; color: var(--b700); }
+.cbtn.ghost.w { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.cpair { display: flex; gap: 10px; margin-top: 20px; }
+.cpair .cbtn { flex: 3; min-width: 0; }
+.cpair .cbtn.ghost { flex: 2; }
+
+/* empty cart */
+.cempty { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 0 120px; text-align: center; }
+.cempty-art { width: 180px; height: 160px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(closest-side, #fff, transparent); }
+.cempty-art svg { width: 160px; }
+.cempty h4 { margin-top: 10px; font-size: 20px; font-weight: 400; color: var(--ink); }
+
+/* checkout cards */
+.ccard { margin: 16px 16px 0; padding: 16px 14px 6px; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
+.ch3 { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 12px; }
+.cmap { position: relative; height: 104px; border-radius: 16px; overflow: hidden; }
+.cmap svg { width: 100%; height: 100%; display: block; }
+.cpin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -78%); display: flex; flex-direction: column; align-items: center; }
+.cpin b { padding: 5px 11px 4px; border-radius: 11px; background: var(--ink); color: #fff; font-size: 11.5px; font-weight: 800; box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .6); }
+.cpin i { width: 3px; height: 12px; background: var(--ink); }
+.cpin i::after { content: ""; position: absolute; bottom: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--l500); box-shadow: 0 0 0 3px #fff; }
+.crow2 { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 2px; text-align: right; border-bottom: 1px solid var(--line); }
+.crow2:last-child { border-bottom: 0; }
+.crow2 b { display: block; font-size: 13px; font-weight: 800; color: var(--ink); }
+.crow2 .grow > span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.8; color: var(--ink2); }
+.cedit { flex-shrink: 0; padding: 4px 10px; border-radius: 9px; background: var(--b50); color: var(--b600); font-size: 11.5px; font-weight: 700; }
+.ctog { flex-shrink: 0; width: 44px; height: 26px; border-radius: 13px; background: #DDE3EB; position: relative; transition: background .2s; }
+.ctog i { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, .2); transition: transform .2s; }
+.ctog.on { background: var(--b600); }
+.ctog.on i { transform: translateX(-18px); }
+
+/* discount code */
+.ccode { display: flex; gap: 8px; margin: 14px 16px 0; }
+.ccode-in { flex: 1; display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 14px; border-radius: 16px; background: #fff; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--line); }
+.ccode-in:focus-within { box-shadow: inset 0 0 0 1.5px var(--b300); }
+.ccode-in input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); }
+.ccode-in input::placeholder { color: var(--muted); font-weight: 500; }
+.ccode-btn { flex-shrink: 0; height: 50px; padding: 0 14px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 800; }
+.ccode-btn:disabled { opacity: .6; }
+.ccode-ok { flex: 1; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; background: var(--l50); box-shadow: inset 0 0 0 1.5px var(--l300); }
+.ccode-ok b { display: block; font-size: 12.5px; font-weight: 800; color: var(--l800); }
+.ccode-ok .grow > span { font-size: 12px; font-weight: 700; color: var(--l800); }
+.ccode-ok button { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--l800); display: grid; place-items: center; }
+
+/* payment methods */
+.cpm { border-bottom: 1px solid var(--line); }
+.cpm:last-child { border-bottom: 0; }
+.cpm-h { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 2px; text-align: right; }
+.cpm-h b { display: block; font-size: 13px; font-weight: 800; color: var(--ink); }
+.cpm-h .grow > span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); }
+.cpm.on .cpm-h b { color: var(--b600); }
+.cpm-x { padding: 0 0 14px; animation: pfade .1s ease-out; }
+.cwal { width: 100%; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 14px; background: var(--bg); font-size: 12.5px; font-weight: 700; color: var(--ink2); text-align: right; }
+.cwal b { font-size: 13px; font-weight: 800; color: var(--ink); }
+.cration { width: 100%; height: 48px; border: 0; border-radius: 14px; background: var(--bg); text-align: center; font: inherit; font-size: 14px; font-weight: 700; color: var(--ink); outline: none; }
+.cration:focus { box-shadow: inset 0 0 0 1.5px var(--b300); }
+.cradio { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--faint); color: #fff; }
+.cradio.on { background: var(--b600); box-shadow: none; }
+.ccheck { flex-shrink: 0; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--faint); background: #fff; color: #fff; }
+.ccheck.on { background: var(--b600); box-shadow: none; }
+
+/* sheets and modals */
+.cscrim { position: absolute; inset: 0; z-index: 30; background: rgba(16, 24, 40, .42); animation: pfade .2s ease-out; }
+.csheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; max-height: 85%; overflow-y: auto; padding: 10px 20px 30px; border-radius: 28px 28px 0 0; background: #fff; animation: pup .28s cubic-bezier(.2, .8, .2, 1); }
+.cgrab { display: block; width: 40px; height: 4px; margin: 0 auto 6px; border-radius: 2px; background: var(--line); }
+.csheet-h, .cmodal-h { display: flex; align-items: center; justify-content: space-between; margin: 10px 0 4px; }
+.csheet-h h4, .cmodal-h h4 { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+.cx { width: 32px; height: 32px; border-radius: 11px; background: var(--bg); color: var(--ink2); display: grid; place-items: center; }
+.csub { font-size: 12.5px; line-height: 1.9; color: var(--muted); }
+.csub.big { margin-top: 6px; font-size: 13px; color: var(--ink2); }
+.copt { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px; border-radius: 18px; text-align: right; box-shadow: inset 0 0 0 1.5px var(--line); color: var(--muted); }
+.copt b { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.copt .grow > span { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); }
+.copt.on { box-shadow: inset 0 0 0 1.5px var(--b600); background: var(--b50); }
+.cbolt { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; background: var(--l500); color: var(--l900); }
+.cdays { display: flex; gap: 8px; margin-top: 14px; }
+.cday { flex: 1; padding: 9px 4px; border-radius: 15px; text-align: center; box-shadow: inset 0 0 0 1.5px var(--line); }
+.cday small { display: block; font-size: 11px; font-weight: 800; color: var(--b600); min-height: 18px; }
+.cday b { display: block; font-size: 11.5px; font-weight: 600; color: var(--ink2); }
+.cday.on { background: var(--ink); box-shadow: none; }
+.cday.on small { color: var(--l300); }
+.cday.on b { color: #fff; }
+.cslots { max-height: 300px; overflow-y: auto; margin-top: 12px; }
+.cslot { width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 4px; border-bottom: 1px solid var(--line); font-size: 13.5px; font-weight: 700; color: var(--ink); text-align: right; }
+.cslot .t { flex: 1; }
+.cslot.na { opacity: .5; }
+.cslot.on .t { color: var(--b600); }
+.cauth-hi { margin: 14px 0 14px; }
+.cauth-hi b { display: block; font-size: 24px; font-weight: 400; color: var(--ink); }
+.cauth-hi span { font-size: 13px; color: var(--ink2); }
+.cfield { width: 100%; height: 52px; padding: 0 14px; border: 0; border-radius: 16px; background: var(--bg); font: inherit; font-size: 15px; font-weight: 700; color: var(--ink); outline: none; }
+.cfield.ltr { direction: ltr; text-align: left; letter-spacing: 1px; }
+.cfield:focus { box-shadow: inset 0 0 0 1.5px var(--b300); }
+.cfield::placeholder { color: var(--faint); font-weight: 500; letter-spacing: 0; }
+.cterms { margin-top: 12px; font-size: 11.5px; color: var(--muted); }
+.cterms a { color: var(--b600); font-weight: 700; }
+.clbl { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--ink2); }
+.clbl .cfield { margin-top: 6px; }
+.cerr { min-height: 18px; margin-top: 6px; font-size: 11.5px; font-weight: 600; color: #D63A2B; }
+.cotp { position: relative; display: flex; gap: 8px; direction: ltr; justify-content: center; margin-top: 18px; }
+.cotp input { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
+.cotp span { width: 46px; height: 54px; border-radius: 15px; background: var(--bg); display: grid; place-items: center; font-size: 20px; font-weight: 800; color: var(--ink); }
+.cotp:focus-within span.f { box-shadow: inset 0 0 0 1.5px var(--b600); }
+.cotp.err span { background: var(--red50); color: #D63A2B; }
+.cotp-row { display: flex; justify-content: space-between; margin-top: 16px; }
+.cotp-row button { display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--b600); }
+.cotp-row button:disabled { color: var(--muted); }
+.cadd { width: 100%; display: flex; align-items: center; gap: 8px; height: 50px; margin-top: 12px; padding: 0 14px; border-radius: 16px; color: var(--b600); font-size: 13px; font-weight: 800; box-shadow: inset 0 0 0 1.5px dashed; box-shadow: none; border: 1.5px dashed var(--b300); }
+.caddr { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 14px; border-radius: 18px; text-align: right; box-shadow: inset 0 0 0 1.5px var(--line); }
+.caddr.on { box-shadow: inset 0 0 0 1.5px var(--b600); background: var(--b50); }
+.caddr b { display: block; font-size: 13px; font-weight: 800; color: var(--ink); }
+.caddr .grow > span { display: block; margin-top: 3px; font-size: 12px; line-height: 1.8; color: var(--ink2); }
+.cmodal { position: absolute; left: 20px; right: 20px; top: 50%; z-index: 31; transform: translateY(-50%); padding: 16px 18px 18px; border-radius: 26px; background: #fff; animation: cpop .22s cubic-bezier(.2, .8, .2, 1); }
+.cmodal > p { margin-top: 8px; font-size: 13px; line-height: 1.9; color: var(--ink2); text-align: center; }
+.cmodal .cmodal-h + p { text-align: right; }
+.cotp-card { display: grid; place-items: center; margin-top: 8px; }
+.cotp-card img { width: 120px; border-radius: 8px; transform: rotate(-6deg); box-shadow: 0 14px 20px -12px rgba(0, 0, 0, .5); }
+.ctimer { margin-top: 2px; text-align: center; font-size: 12px; color: var(--muted); }
+.ctimer b { color: var(--ink); font-weight: 800; }
+@keyframes cpop { from { opacity: 0; transform: translateY(-46%) scale(.96); } }
+
+/* submitting */
+.cload { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(16, 24, 40, .5); animation: pfade .18s ease-out; }
+.cload > div { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 22px 26px; border-radius: 22px; background: #fff; }
+.cload i { width: 34px; height: 34px; border-radius: 50%; border: 3.5px solid var(--b100); border-top-color: var(--b600); animation: spin .8s linear infinite; }
+.cload b { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* success: the logo blue, a lime tick and a burst of the two colours */
+.cdone { position: absolute; inset: 0; z-index: 45; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; text-align: center; color: #fff;
+  background: radial-gradient(120% 70% at 50% 30%, var(--b500), var(--b700)); animation: pfade .25s ease-out; }
+.cdone-art { position: relative; width: 120px; height: 120px; display: grid; place-items: center; }
+.cdone-art span { width: 96px; height: 96px; border-radius: 34px; display: grid; place-items: center; background: var(--l500); color: var(--l900); transform: rotate(-6deg); animation: cpop2 .5s cubic-bezier(.2, 1.4, .4, 1) both; box-shadow: 0 18px 30px -14px rgba(0, 0, 0, .45); }
+.cdone-art i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; border-radius: 3px; background: var(--l300); transform: rotate(calc(var(--i) * 25.7deg)) translateY(-82px); animation: burst .7s ease-out both; }
+.cdone-art i:nth-child(odd) { background: #fff; width: 6px; height: 12px; }
+.cdone h2 { margin-top: 26px; font-size: 24px; line-height: 1.5; font-weight: 400; }
+.cdone-b { position: absolute; left: 20px; right: 20px; bottom: 40px; display: flex; flex-direction: column; gap: 10px; }
+.cdone-b .cbtn { width: 100%; }
+@keyframes cpop2 { from { transform: rotate(-30deg) scale(.4); opacity: 0; } }
+@keyframes burst { from { transform: rotate(calc(var(--i) * 25.7deg)) translateY(-20px); opacity: 0; } }
+
+/* toast */
+.ctoast { position: absolute; left: 20px; right: 20px; top: 56px; z-index: 60; padding: 13px 16px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; text-align: center; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, .5); animation: ctoast .25s cubic-bezier(.2, .8, .2, 1); }
+@keyframes ctoast { from { opacity: 0; transform: translateY(-12px); } }
+
+</style>
 </head>
 <body class="vC vD vG vH plp" data-v="vH">
 <div class="app" id="app"></div>
 <script>
 // Snapshot of the live market API (dynamic/limited + categories). Regenerate with tools/gen.py.
 window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/market/MOfKZbRx-g8PisLLQSLfkS2-QQ_nFFU80WBamPW0jdPnAGeC.webp", "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/tels4NwlBS5phJgXib3dJ4Kuyi0px2EUiKJNGcoDeQwuxNHL.webp", "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/9euHgQSM9TtTy8WxuCZdI6QbEMFCuXjmFNtX9xd0Jq7adrAy.webp"], "packages": [{"title": "آخر هفته با مادر", "special": true, "bg": "#fd5a4e", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/pq6IllUc3b0JPunHusTso1nX2LPHL_tPce3Lm_RUbGZXB4VK.webp", "items": [{"id": 10712, "n": "تاپینگ پیتزا رنده شده 2000 گرم رامک", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/KXEtfumsqqyr_ddwLpysmnbiHdUkfZ2dq10oY5ax46ghjqPi.webp", "u": "عدد", "cat": "پنیر پیتزا", "p": 1030800, "o": 1718000, "off": 40, "max": 7}, {"id": 69193, "n": "زیتون پرورده ویژه سنت (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/O43LpidAlHMJ-3Zjm6jm3USunqOBrfXhNFoo6DMA3dJOvDtO.webp", "u": "کیلوگرم", "cat": "زیتون", "p": 450000, "o": 0, "off": 0, "max": 7.435}, {"id": 8877, "n": "کالباس خشک تیکه ای شام شام60% (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ZP8M9-6CQClaQ5JmO9gdvJle-2sQ85M_REkYwuhSY9lJd0Jd.webp", "u": "کیلوگرم", "cat": "سوسیس و کالباس", "p": 798000, "o": 0, "off": 0, "max": 5.785}, {"id": 8879, "n": "سوسیس آلمانی40% شام شام (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/xBLykR2KJkgvI7Ni5IoR-wyp1e8ii19uiCtG-xylUnd9yIzz.webp", "u": "کیلوگرم", "cat": "سوسیس و کالباس", "p": 398000, "o": 0, "off": 0, "max": 8.805}, {"id": 12620, "n": "لوبیا چیتی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/pCaBghRLearzpK_1ed_fVTWM10zpXmyL3rW5VDhkLgG9g5xd.webp", "u": "کیلوگرم", "cat": "حبوبات و خشکبار فله", "p": 325000, "o": 0, "off": 0, "max": 27.025}, {"id": 11648, "n": "عدس (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ndsiabyXz4DZjVZJR-XAW2tM2oJ61PnOfyQY5g-DvQJmuez3.webp", "u": "کیلوگرم", "cat": "حبوبات و خشکبار فله", "p": 195000, "o": 0, "off": 0, "max": 26.725}, {"id": 8977, "n": "خمیر پیتزا 1عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/en65z3blbNYZVqm-Y3JddeMTVPEOjgkmPNvgZ9rQu9-akGqI.webp", "u": "عدد", "cat": "نان", "p": 23000, "o": 0, "off": 0, "max": 10}, {"id": 3298, "n": "تک ماکارونی اسپاگتی 1/2 700 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Q1Rk3_Is6EH00ilF1jy6k3kQzykLDjSO0zVnI6A97Tl2UfMt.webp", "u": "عدد", "cat": "ماکارونی ، پاستا، لازانیا، ورمیشل", "p": 69900, "o": 70000, "off": 0.14286, "max": 78}, {"id": 74968, "n": "برنج هندی سبز بهار 10کیلوگرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/tRq8z-Ok_kd1JpnaqRciwzB_-CzY19-ChwUSdKkbrlWe8FCc.webp", "u": "عدد", "cat": "", "p": 2950000, "o": 0, "off": 0, "max": 20}, {"id": 3036, "n": "برنج چمپا گلالک امامی 10کیلویی\t", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/z4EbW4Y9H4RdEORtactOLnOBgnV0dACTFTi54pMIQZCqy4mW.webp", "u": "عدد", "cat": "برنج", "p": 3550000, "o": 3630000, "off": 2.20386, "max": 5}]}, {"title": "پایه و اساس", "special": false, "bg": null, "titleImg": "", "items": [{"id": 76562, "n": "روغن زیتون  داتیس700 سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/LVT3tLQ057B6V2izjEtJUWUJJb9KtCtueEp391PUonUUMh3q.webp", "u": "عدد", "cat": "", "p": 1627200, "o": 1695000, "off": 4, "max": 4}, {"id": 76565, "n": "روغن سرخ کردنی حاوی ذرت 750 میلی لیتر مازولایت", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/V8Mcma-PxQ-VmnV4sEW7in1EZqTjWS2lMVgUlI2YDNA_FeEi.webp", "u": "عدد", "cat": "", "p": 818800, "o": 890000, "off": 8, "max": 4}, {"id": 76572, "n": "رب گوجه مروارید پرور800 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Wv4Y8V5zJSjuMFk2mE1lPaO7EGxfCitCfx1vxR_Q_RZQNdfF.webp", "u": "عدد", "cat": "", "p": 210000, "o": 0, "off": 0, "max": 35}, {"id": 76923, "n": "پاستا فیدلی ورمیشل سبزیجات تک ماکارون500 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/_IVSuSCscr6yy2CwWeNm_X4hOdfLHOAZGNqiJJ93slpJzvaU.webp", "u": "عدد", "cat": "", "p": 100000, "o": 0, "off": 0, "max": 38}, {"id": 76904, "n": "گلستان دمنوش غنچه گل محمدی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/XdjzGptsBfjbuUF6e5mqAhx-BSq6eTdBJuRhTbqfcR8-MS2C.webp", "u": "عدد", "cat": "", "p": 426600, "o": 450000, "off": 5.2, "max": 3}, {"id": 76561, "n": "روغن گیاهی خام کنجد سمن 500گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/hWFfHSTn_7uJcWR7f4vBDvZCDbIj2SuiUOZXkaXrTeSfCKVw.webp", "u": "عدد", "cat": "", "p": 607600, "o": 620000, "off": 2, "max": 2}, {"id": 76560, "n": "روغن زیتون تصفیه  سی سام 250میلی لیتر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/-V7RwsR2zyDWdznvb-Sih_x2TdcqXbTD9rpFxF5pY9j1F8VY.webp", "u": "عدد", "cat": "", "p": 711000, "o": 790000, "off": 10, "max": 4}, {"id": 76559, "n": "روغن سرخ کردنی حاوی زیتون مازولایت750 میلی لیتر ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ZVc4xBgt4iAWHin0RVRqM-cflubp1eYnlitKIJAM2BBG6fgv.webp", "u": "عدد", "cat": "", "p": 726800, "o": 790000, "off": 8, "max": 1}, {"id": 76528, "n": "روغن کانولا اویلا مخصوص پخت و پز 1800 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/x33jcbLGn2gPCTf9qMx3fsGKNb8lDmg-Cdn3Ie02phpgTT4n.webp", "u": "عدد", "cat": "", "p": 828833, "o": 838900, "off": 1.2, "max": 17}, {"id": 76484, "n": "چای تی بگ سبز توینینگز 25عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/3f7vGuWc0xmOAMjzGDRzQZ8HJ31mYhfhWXdth1lSD4g3CMie.webp", "u": "عدد", "cat": "", "p": 208164, "o": 209000, "off": 0.4, "max": 11}]}, {"title": "یلدا نزدیکه", "special": true, "bg": "#a51f35", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Hz1Vr3cwOkqRjI5m6Ce1K2M5IaB6aZKJdPVIqebM0Avrb0eV.webp", "items": [{"id": 126030, "n": "میوه خشک کریستال 200گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/1iMKyP4IQWmVNgFBgMP2GiNtZ58Hd0qJLoM5r0MwO_8yKHxe.webp", "u": "عدد", "cat": "", "p": 230000, "o": 0, "off": 0, "max": 3}, {"id": 126029, "n": "میوه خشک کریستالی 100 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/inJW6XvQ34EqcOKRUYTf6aBcepHqYCUakInlMJ0lTXUsseX4.webp", "u": "عدد", "cat": "", "p": 199000, "o": 0, "off": 0, "max": 5}, {"id": 126028, "n": "آجیل لوکس(پسته مغز گردو بادام هندی درختی زمینی) (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/nvTM4tgOGLVJMwypi4lzzMrPaveCJAgGLSKOTMUpY4P6Ta0n.webp", "u": "کیلوگرم", "cat": "", "p": 2580000, "o": 0, "off": 0, "max": 10}, {"id": 14623, "n": "آجیل ویژه شب یلدا (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/T7A6DTg62XQUQe0KmMYD9OAp5mCZibnBKJ5N7RoSB67Qd04s.webp", "u": "کیلوگرم", "cat": "آجیل فله", "p": 1690000, "o": 0, "off": 0, "max": 15.445}, {"id": 68781, "n": "پسته احمد آقایی شوروخام (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/olTRUZAj3VewG-MrOLKi6P_f-peby4ZnzpPNZjFYgR1dKq_7.webp", "u": "کیلوگرم", "cat": "آجیل فله", "p": 3850000, "o": 0, "off": 0, "max": 2.745}, {"id": 11424, "n": "آجیل ممتاز (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/lpk-r7WGdJHzjjN_4frnoCi1syVxQ7Bb9irr1fFxb6GeuoAR.webp", "u": "کیلوگرم", "cat": "آجیل فله", "p": 1980000, "o": 0, "off": 0, "max": 11.855}, {"id": 72095, "n": "اسنک 100 گرمی ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/tkJ4zh6k3PXRSxGedE4Oy-Pzjx5sOiznuRgtoKSyiQMXDQng.webp", "u": "عدد", "cat": "چیپس و پفک و پاپ کورن", "p": 75000, "o": 0, "off": 0, "max": 14.166}, {"id": 73232, "n": "تخمه آفتاب گردان خوشبخت (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Xyv8YfovzBHifN3gRl0IZzRjBvEdEKvyDeRt8UQcKo19SutW.webp", "u": "کیلوگرم", "cat": "", "p": 485000, "o": 0, "off": 0, "max": 43.02}, {"id": 8071, "n": "تخمه کدو گوشتی درجه1 (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/JMJeJP56TGLb7d-mKWE1x9oKP4NGxxSoDFiu9enWy2WRcNm-.webp", "u": "کیلوگرم", "cat": "آجیل فله", "p": 1100000, "o": 0, "off": 0, "max": 3.09}, {"id": 8084, "n": "عسل کنار فله (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/XXv17pT7S_43x8VfGX8YBIMGs0gIPTVt_3YfD2iKCdx7fRl9.webp", "u": "کیلوگرم", "cat": "عسل", "p": 495000, "o": 0, "off": 0, "max": 7.0249999999999995}]}, {"title": "لبنیات با کیفیت", "special": false, "bg": null, "titleImg": "", "items": [{"id": 68896, "n": "پنیر پارمسان با قارچ اسکونیز", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/X8ldgAo2LlpZYOAiFJVC90syX5uXflSCamK6lfx-VdjeOAu-.webp", "u": "عدد", "cat": "پنیر پیتزا", "p": 432000, "o": 450000, "off": 4, "max": 2}, {"id": 8651, "n": "کاله پنیر لاکتیکی روجا 300 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/UyAmSD0Oy2m6h6l_RvwM8bQk8LJ2xK8Z-AjBDU7BZbNY1k3I.webp", "u": "عدد", "cat": "پنیر", "p": 215000, "o": 0, "off": 0, "max": 1}, {"id": 70262, "n": "شیرموز یک لیتری عالیس", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/RAdwt2mi85LEmfP76oIRPJ1GvmtHjQ0y8X58LgEi4exQt500.webp", "u": "عدد", "cat": "شیر", "p": 207466, "o": 211700, "off": 2, "max": 3}, {"id": 96472, "n": "پنیر خامه ای آلیما 100گرم ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/y4ycvn2TuyBQl-KTTrdy5_aMt1-lyWsWTC5bZshocIAP-Ksq.webp", "u": "عدد", "cat": "", "p": 70956, "o": 73000, "off": 2.8, "max": 5}, {"id": 13421, "n": "پرو پنیر 350 گرم کاله", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/7k0IVxFS4dkBQTjhkWlw4rromY4FqKl-wtwho5H8YzKQnoAg.webp", "u": "عدد", "cat": "پنیر", "p": 495000, "o": 0, "off": 0, "max": 3}, {"id": 124878, "n": "دوغ سون کاله 1.5 لیتر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/svgFheaTY4wTf1fQRtTM4KYtGrLFQkFSF_RXzPJTKCpSDUuB.webp", "u": "عدد", "cat": "", "p": 245000, "o": 250000, "off": 2, "max": 2}, {"id": 69199, "n": "پنیر خامه ای 200 گرمی آلیما", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/72HOHDJs8SoRq3o7h5dUlw3zL1RtZoe7lMwZgrSqE3NuF7xw.webp", "u": "عدد", "cat": "پنیر", "p": 152640, "o": 159000, "off": 4, "max": 4}, {"id": 13677, "n": "پنیر سبزیجات 250 گرمی آلیما", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/AVx21pdc9ZlFJ0Lcim9X2tljn43nKLGREJGNMwhNKkH7a163.webp", "u": "عدد", "cat": "پنیر", "p": 229440, "o": 239000, "off": 4, "max": 2}, {"id": 87478, "n": "پنیر لیقوان 200گرم رامک", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/GS6PUbOfqjan4tLplF1NP4H-ZDKUe7GT7oesDzGVxEUc_j8h.webp", "u": "عدد", "cat": "", "p": 405524, "o": 413800, "off": 2, "max": 2}, {"id": 9160, "n": "شیرکودک پرچرب غنی شده 955 eslماجان", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/EjlnQLJqN5nbFQ3LytwXfCRbdWh9v41RoOPWjpK_vUd6Clh7.webp", "u": "عدد", "cat": "غذای کودک", "p": 194040, "o": 198000, "off": 2, "max": 4}]}, {"title": "پروتئین تازه", "special": true, "bg": "#fd5a4e", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/q0Lbk64HiZq5dvSUhUV7RoWDj9811d1s0TfSkt72ffTlMLwD.webp", "items": [{"id": 8861, "n": "گوشت چرخ شده مخلوط بزرگ (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/AK0AFQxYPZ9fuBDmGET_iE0P60NfZE_VhQXNKhfgLkdrVB4z.webp", "u": "کیلوگرم", "cat": "گوشت قرمز", "p": 1840000, "o": 0, "off": 0, "max": 5.05}, {"id": 17650, "n": "مرغ کشتار روز کبابی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/6Goy2J-zTJiseLJw884FEtKEqw2vWgflmAs3Xo31Lv55pcdG.webp", "u": "کیلوگرم", "cat": "مرغ", "p": 388395, "o": 0, "off": 0, "max": 18.763}, {"id": 13823, "n": "مرغ کشتار روز 4 تیکه (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/FO8aMpZMF8VgdnLIrydggnavBExTaq88u67rXjOvRIzDvv_3.webp", "u": "کیلوگرم", "cat": "مرغ", "p": 388395, "o": 0, "off": 0, "max": 7.577999999999994}, {"id": 13824, "n": "مرغ کشتار روز 8 تیکه (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/uWIuNkx0wESKI38fm0W-ujPrM8GOOU0x5Umr2CLEldK4AF04.webp", "u": "کیلوگرم", "cat": "مرغ", "p": 388395, "o": 0, "off": 0, "max": 2.454000000000002}, {"id": 8768, "n": "گوساله  مغز ران (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/9j5GEYye82N4H80P4OVLB9nA5rgjJ_RR99HICb_pVf2DPeVw.webp", "u": "کیلوگرم", "cat": "گوشت قرمز", "p": 2008500, "o": 0, "off": 0, "max": 1.6199999999999999}, {"id": 8809, "n": "گوساله  خورشتی خانواده (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/xDCyTBr4Nu0SdtCqdtnG4S8YiOK-WDPdcgfUH-t0wCuv_75a.webp", "u": "کیلوگرم", "cat": "گوشت قرمز", "p": 2008500, "o": 0, "off": 0, "max": 11.83}, {"id": 8824, "n": "سنگدان مرغ400گرم ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/2SzvRnt16gmKpv1nDzY5iZ55dWk6cPK8J1YXbbN4kM9xNWSW.webp", "u": "عدد", "cat": "مرغ", "p": 180000, "o": 0, "off": 0, "max": 8}, {"id": 9620, "n": "جگر مرغ بسته بندی ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/uzwuNQqBX4jumC3tMP3tIz6eQMTPXt7-cnm8Yb0DF-iSs53j.webp", "u": "عدد", "cat": "مرغ", "p": 145000, "o": 0, "off": 0, "max": 7}, {"id": 16742, "n": "تخم مرغ 30 عددی درشت اصفهان", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/mPZPq6BaabP2W2sFGMlvQc2bPLLxojMO8hn0e9swiNG6E2Cl.webp", "u": "عدد", "cat": "تخم مرغ", "p": 599500, "o": 0, "off": 0, "max": 43}, {"id": 8682, "n": "مرغ کامل کشتار روز (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/AbWkIuidU7tTtrrlcZUskGrPnmNf9W8qv2KBbndMeeYaG5xi.webp", "u": "کیلوگرم", "cat": "مرغ", "p": 369900, "o": 0, "off": 0, "max": 230052.305}]}, {"title": "مکمل های غذا", "special": false, "bg": null, "titleImg": "", "items": [{"id": 76753, "n": "آب لیموترش بهروز 500گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/UIb_wkb-9PfBnm8olvEfJ2wZj5ym2rrUuoxtYCbXZQPEdird.webp", "u": "عدد", "cat": "", "p": 331800, "o": 350000, "off": 5.2, "max": 36}, {"id": 76526, "n": "خیارشور شیشه ممتاز کامروز  750 گرم ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/PeQT8UXvXHit7BpBZryPOzbUJ7McjLxPISJqvjQ3kOshEnsB.webp", "u": "عدد", "cat": "", "p": 188600, "o": 205000, "off": 8, "max": 1}, {"id": 76524, "n": "شـور بامیه بدر 590 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/T7rff2R_TTWxtCa5JzcOQzL_Nx6RPj0CoGcXV6oBY1NZnb7X.webp", "u": "عدد", "cat": "", "p": 208560, "o": 220000, "off": 5.2, "max": 9}, {"id": 76523, "n": "پرورده گردو و بادمجان بدر 380 گرمی ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/V3kx8XBZmMMVSGN2BSlnrW6czakUNzXs4v-00ktlUU8UnGcY.webp", "u": "عدد", "cat": "", "p": 170640, "o": 180000, "off": 5.2, "max": 5}, {"id": 76522, "n": "ترشی موهامارا 370 گرمی بدر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/FNFhP2DjJ-ZLkC_HD4sLLJ-r-NCAmpPQQFXiqmTRvEHsLNss.webp", "u": "عدد", "cat": "", "p": 170640, "o": 180000, "off": 5.2, "max": 11}, {"id": 76521, "n": "ترشی اسپانیایی بدر 650 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/lqKjJYhBhJxX8ThtJtOWO6132uoczaCVKcHybNeWFTDtHORX.webp", "u": "عدد", "cat": "", "p": 297000, "o": 330000, "off": 10, "max": 10}, {"id": 76520, "n": "ترشی هـفت بیجاربدر 630 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/HiQ9QEhiCFTpnseI5wKHXneKv-K3EAEZlCeeReb7nTa26g0D.webp", "u": "عدد", "cat": "", "p": 170640, "o": 180000, "off": 5.2, "max": 10}, {"id": 76519, "n": "ترشی هالوپینو بدر 600 گرم ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/zSUGOAdbZUClHxJgSXG23TrTh0DFtMLeRTzSzmnxSiN552jK.webp", "u": "عدد", "cat": "", "p": 218040, "o": 230000, "off": 5.2, "max": 3}, {"id": 76518, "n": "ترشی لیته بـندری بدر 630 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/kGicc1QW-37bkhL0Geqp0LUwMtyBGNHK8CIBz3XGTMQmuE-C.webp", "u": "عدد", "cat": "", "p": 170640, "o": 180000, "off": 5.2, "max": 10}, {"id": 76517, "n": "ترشی سیر گل قهوه ای بدر 650 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/CqbFvvr_E-Hy-ISA9SayDICqpOZQxr6xaoyEY-hs8C4WnD_p.webp", "u": "عدد", "cat": "", "p": 369720, "o": 390000, "off": 5.2, "max": 12}]}, {"title": "میوه و سبزی", "special": true, "bg": "#52cb39", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/KpRkgZaWrcSQmY8gNv8NIiDYdeHzlxS_2TzaNg6ogN0nZODa.webp", "items": [{"id": 8917, "n": "لیمو سنگی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/er63PKSbFcqdosFpZ3vymnJLEhflCb6TmouRtoEzApan0ba9.webp", "u": "کیلوگرم", "cat": "میوه", "p": 245000, "o": 0, "off": 0, "max": 6.295000000000001}, {"id": 13224, "n": "لبو (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/9Gu7xprLD9GmrnhP06vov5Exl7WWau6sLtULdel9mA1gny7g.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 99000, "o": 0, "off": 0, "max": 14.245}, {"id": 8843, "n": "بلال مکزیکی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/PLwQNGPNbRkfrMsEIeWt7mSStxLf4W-0gpa9LRu6uJpJpAh0.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 140000, "o": 0, "off": 0, "max": 18.85}, {"id": 8735, "n": "کاهو پیچ آیزبرگ (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Qw9uR0CMHPo_pOtvGHI2XDTgP9KbYJDDC568H_Vgm8Vy-CyI.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 120000, "o": 0, "off": 0, "max": 21.295}, {"id": 12524, "n": "نارنگی شمالی پروموشن (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/cUReLd3h20VCJE7Lz2v-Yd_V4YRsvdYd5QzRVa2-j8srNjKG.webp", "u": "کیلوگرم", "cat": "میوه", "p": 95000, "o": 0, "off": 0, "max": 27.23}, {"id": 8681, "n": "سیب زمینی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Js2fsS9INkhuMEo-TqpseOXM-pOmUqEu1vfHg30_gnevPsmY.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 89000, "o": 0, "off": 0, "max": 37.321}, {"id": 11562, "n": "پیاز زرد (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/JUNfqIOKupxnxqQ8EKbwIU6tpxWmVY-b7nXBXHerolh9pVYS.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 175000, "o": 0, "off": 0, "max": 59.942}, {"id": 8914, "n": "گریپ فروت صورتی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/F0b6RC-U8XRcjnHh7ntkYjB1jo7OwfwNMliTl3dSkfNTi-x2.webp", "u": "کیلوگرم", "cat": "میوه", "p": 79000, "o": 0, "off": 0, "max": 7.89}, {"id": 13226, "n": "پرتقال دزفول اعلاء (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/6YSGCssTxb9M92c4CZoxZ1my5PB9DnHkBDd6gErGrXkpQ8Qr.webp", "u": "کیلوگرم", "cat": "میوه", "p": 120000, "o": 0, "off": 0, "max": 21.845}, {"id": 8704, "n": "خیار رسمی (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/5w1ZgE5aqDc4GxVm5bIIuURlZqjCI9qkGalBKzwBQ8qsfva-.webp", "u": "کیلوگرم", "cat": "صیفی جات", "p": 69000, "o": 0, "off": 0, "max": 26.209999999999994}]}, {"title": "کالاهای پر تخفیف", "special": false, "bg": null, "titleImg": "", "items": [{"id": 9214, "n": "پنیر  لبنه کم چرب کم نمک 250 گرمی آلیما", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/_k91UDLn0GD3lujj3T4590GjsgeRti8O8ZEGK94Qx2KxCwZv.webp", "u": "عدد", "cat": "پنیر", "p": 197100, "o": 219000, "off": 10, "max": 10}, {"id": 9141, "n": "خامه پاکتی استریل هراز 200 سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/KerMCYAO1vUt5cTnHwPfMUTnDnJSZQL95tQIWQPAkq8OMTZ6.webp", "u": "عدد", "cat": "خامه", "p": 117000, "o": 130000, "off": 10, "max": 10}, {"id": 9182, "n": "کاله شیر کم چرب یک لیتری تتراپک ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/8skI4OWDHERrbVcJjzDco5B9VbrJRd826o9az2dOug-c2GMf.webp", "u": "عدد", "cat": "شیر", "p": 141750, "o": 189000, "off": 25, "max": 53}, {"id": 2811, "n": "کاله شیر پرچرب یک لیتری تتراپک ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/qnUT3MgepnjmGp5bpf2IZvCPxp5LwMLgajLHbFKGg5iCFpJ6.webp", "u": "عدد", "cat": "شیر", "p": 149250, "o": 199000, "off": 25, "max": 42}, {"id": 17321, "n": "تتراپک 1 لیتری هلی کپ آلبالو گلشن", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/9nr38my3_Ul3aAbJ6M78tGE0K9wgjT8C8-4olI6Q7KK1_ID9.webp", "u": "عدد", "cat": "آبمیوه", "p": 156000, "o": 240000, "off": 35, "max": 20}, {"id": 10452, "n": "تتراپک 1 لیتری هلی کپ انبه گلشن", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Nzdq1ope5aXlfWawFyNtp1zPl65o6-pqbLr_qVHIQZffQ8pv.webp", "u": "عدد", "cat": "آبمیوه", "p": 156000, "o": 240000, "off": 35, "max": 9}, {"id": 2853, "n": "کشک شیشه 500 گرمی بیژن ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Bd6MLrfvTGY9ipQBQFEsIQoTN9vXujf916WMUOYem9Acs46g.webp", "u": "عدد", "cat": "کشک", "p": 217425, "o": 289900, "off": 25, "max": 7}, {"id": 3293, "n": "کاپوچینو ورو گوستو پوچ کلاسنو 20 عددی ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/KKnreJbhFDUeucIXstkC8WWqaYR_mf0eX6D3S9QlVHUB-QLJ.webp", "u": "عدد", "cat": "قهوه،نسکافه و کاپوچینو", "p": 1123500, "o": 1498000, "off": 25, "max": 19}, {"id": 3291, "n": "کافی میکس 3*1 تردیشنال کلاسنو 20 عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/zjDP1xW2Ivp4iqb4vI6awnvIRik5TtGIWOCzCV2pfPkc30UZ.webp", "u": "عدد", "cat": "قهوه،نسکافه و کاپوچینو", "p": 558600, "o": 798000, "off": 30, "max": 40}, {"id": 125289, "n": "بیسکویت کرمدار کاکائو گرجی 500گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/2ETcEWl3o7QZzX-v2XvmSA-jA0RT-gj8-dqq5L-_U2jyfaGb.webp", "u": "عدد", "cat": "", "p": 281250, "o": 375000, "off": 25, "max": 6}]}, {"title": "خانه سلامت", "special": true, "bg": "#477a32", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ghqm1MCP3dqhsBiTFu8TU0Fe_FgmekbyoZqoDy4o98xmD7uh.webp", "items": [{"id": 125652, "n": "دمنوش احمد 25 عددی بابونه عسل و استخودوس", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/4vcMHK9NiNBhKi2vJyafjSHWNaTcsxX78tfDa4o5_znZP5JV.webp", "u": "عدد", "cat": "", "p": 145606, "o": 149800, "off": 2.8, "max": 1}, {"id": 76481, "n": "دمنوش آرامش بخش سیب و دارچین گلستان 20عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Nlc1xsqCuTKjbKSj84FJ_RrSHTD1pSiv3JzT5i2Mtu40jneM.webp", "u": "عدد", "cat": "", "p": 283452, "o": 299000, "off": 5.2, "max": 6}, {"id": 125653, "n": "دمنوش مخلوط گیاهی احمد با طعم لیمو زنجبیل و زردچوبه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/HFLGELW7fGvi9QQT32XjejVuIFwdyJiFNL1JnjFYd5JuFCdV.webp", "u": "عدد", "cat": "", "p": 126166, "o": 129800, "off": 2.8, "max": 2}, {"id": 125654, "n": "دمنوش مخلوط گیاهی احمد با طعم نعناع و رازیانه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/HtB3Bj2CpTQ2XMrAJLsWd5Q3Ij0Go-SE2Rnrqqy2b5--m3ev.webp", "u": "عدد", "cat": "", "p": 145606, "o": 149800, "off": 2.8, "max": 3}, {"id": 125655, "n": "سویق سنجد 111 در جعبه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/NnApfKmcHFZVLPBrWK7yQpmkGUBdySoFwHCulBtG97evX84V.webp", "u": "عدد", "cat": "", "p": 274920, "o": 290000, "off": 5.2, "max": 3}, {"id": 76480, "n": "دمنوش تناسب اندام با طعم انار گلستان 20عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/A1TYwCWBZPF1ICD4QEJ_QAc0stsgJHbZZ_MWGuA70ACBJadc.webp", "u": "عدد", "cat": "", "p": 283452, "o": 299000, "off": 5.2, "max": 7}, {"id": 125656, "n": "دمنوش کیسه ای مخلوط بابونه، 8 عددی مھر گیاه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/26MvwapgVqh0Bii_Vi4dh_YpB0oEytOypO5j-71OStcf_650.webp", "u": "عدد", "cat": "", "p": 175380, "o": 185000, "off": 5.2, "max": 2}, {"id": 125657, "n": "مهرگیاه دمنوش اکیناسه  سلامت  کیسه ای 14 عددی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/_sxGsAr9pjqLspXG-I-fpsvuVwWroe8DMnO7aoX-mx5wKP3K.webp", "u": "عدد", "cat": "", "p": 279660, "o": 295000, "off": 5.2, "max": 3}, {"id": 8599, "n": "آبنبات نعنا بدون قند و رژيمي 130گرمي", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/NNIKSiW1cINefc6cQ8allQAd1ORk3GY_gSArD62319dqlJQ1.webp", "u": "عدد", "cat": "تافی و آبنبات", "p": 406285, "o": 428571, "off": 5.2, "max": 2}, {"id": 125660, "n": "دمنوش مخلوط گیاهی احمد با طعم لیمو نعناع و چای سبز", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/5LBDGF78hfFAtfwyLyMHQVb6rFqmr71CfrE0ExIVfJwchUfS.webp", "u": "عدد", "cat": "", "p": 145606, "o": 149800, "off": 2.8, "max": 3}]}, {"title": "خانه درخشان", "special": true, "bg": "#1379ee", "titleImg": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/6ygCsij_USxgEFsOoNjL5TIJrTpTTH_Vh8sWGZy2qIIOB-9Z.webp", "items": [{"id": 76420, "n": "مایع رنگین شوی آک ثی الترا  1300 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/t8Cg8ngKQ8OGj26b8pDYN1OOgkonarcb_uBR7e1qRxrvDmZq.webp", "u": "عدد", "cat": "", "p": 294975, "o": 310500, "off": 5, "max": 3}, {"id": 76360, "n": "اتك مايع لوله بازكن 2 ليتری", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/bd7Ux-Ksde54hclrDDWCjLTzIYbS8V1KQar9M-LJJOXzUdvw.webp", "u": "عدد", "cat": "", "p": 403200, "o": 420000, "off": 4, "max": 3}, {"id": 76358, "n": "مایع نرم کننده حوله و لباس طلایی 1350g نویتکس", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ADLRl5frwLPPCHwHw76jIssRYDM1UzLsdLxY4ngCf5FfM-au.webp", "u": "عدد", "cat": "", "p": 223174, "o": 237419, "off": 6, "max": 16}, {"id": 76356, "n": "مایع دستشویی اکتیو هلو 450گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/NwH8h6zvhU81s_dNiM33TWflXlDyWWw1mGJSAdTZ5nKBGjG_.webp", "u": "عدد", "cat": "", "p": 184018, "o": 191685, "off": 4, "max": 11}, {"id": 76348, "n": "فوم دستشویی آلوئه ورا 500g نویتکس", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Q8SV79YXVRGZG4aSyKlgUvLsn4dvVSqx--lGxUfN_ewogawT.webp", "u": "عدد", "cat": "", "p": 168223, "o": 181274, "off": 7.2, "max": 3}, {"id": 76345, "n": "اوه مایع دستشویی کرمی ویتامینه آلوئه ورا450 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/nybnNNkYAXRNZvmmU4aVjOMtPQ1YtWXj1qylz7jiFWmueauk.webp", "u": "عدد", "cat": "", "p": 195878, "o": 204040, "off": 4, "max": 2}, {"id": 76340, "n": "اتک مایع لوله باز کن 1 لیتری", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/d7ye3NasIiySJ7Lb-RwrOFkuODWM9ufYsJI983FNypA2k-sR.webp", "u": "عدد", "cat": "", "p": 209908, "o": 216400, "off": 3, "max": 3}, {"id": 76336, "n": "بینگو مایع لباسشویی مخصوص شستشو با دست و ماشین 1000گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/IZ0lWdhkRxlGIW9OhfR9aoLjUX-tqkCmIVRNPJFCZHGTdEw6.webp", "u": "عدد", "cat": "", "p": 217440, "o": 226500, "off": 4, "max": 1}, {"id": 76334, "n": "مایع لباسشویی پلی واش اکتیو 1500 گرمی آبی سری Wonder Wash", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/KsVaNbx45n_RdjxcxXvPa5RhQz04HxJNhghquzRsSPlhcmhi.webp", "u": "عدد", "cat": "", "p": 470400, "o": 490000, "off": 4, "max": 9}, {"id": 76292, "n": "مایع ظرفشویی قرمز گلسیرین اکتیو 3500 گرمی ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/lHgq8V-e20_oBRFl-k2Hp8aVzJyjZdK9LHByW8cHC7XVEBwg.webp", "u": "عدد", "cat": "", "p": 711364, "o": 733365, "off": 3, "max": 9}]}, {"title": "نوشیدنی های گوارا", "special": false, "bg": null, "titleImg": "", "items": [{"id": 72863, "n": "رانی میوه های قرمز 800 میل", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/RyYYHwpxLbOIvA6WEYN38lK2GnUU5UAu6xcjTGtCd1Efvyln.webp", "u": "عدد", "cat": "", "p": 185000, "o": 0, "off": 0, "max": 5}, {"id": 9211, "n": "نوشابه پپسی مکس قوطی 330 سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/j0ugAgvdJ84UBASvBmVnO9Kb1MWDC0wd3YeAwKaysqkzAw0G.webp", "u": "عدد", "cat": "نوشابه", "p": 81500, "o": 0, "off": 0, "max": 4}, {"id": 71609, "n": "آبمیوه آناناس 200 سی سی فونتانا", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/vZMIioH5VC1yYnbbRbpqIhzkyFkt4Qcw30dsmuXqtJuCju2K.webp", "u": "عدد", "cat": "آبمیوه", "p": 21120, "o": 24000, "off": 12, "max": 13}, {"id": 2822, "n": "آبمیوه آلبالو گلشن200cc ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/IPK7Yuw8w2K9hvk470wpCxZP_QRQT2FHkzagRJHkKXUHcqV3.webp", "u": "عدد", "cat": "آبمیوه", "p": 38500, "o": 55000, "off": 30, "max": 18}, {"id": 17821, "n": "آبمیوه یک لیتر هلو مجتبی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/3I1ip5psgupAC4Juecsepvyx0SGN9qLBVixbxxF6-yQGkxO5.webp", "u": "عدد", "cat": "آبمیوه", "p": 167400, "o": 180000, "off": 7, "max": 3.965}, {"id": 97475, "n": "دوغ قوطی خوشگوار 320سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/3-hvQblw5DrJWTgKJ3OGsvec8jaEZjBNOQi7d8NxsVnhFTvP.webp", "u": "عدد", "cat": "", "p": 84548, "o": 91900, "off": 8, "max": 21}, {"id": 9131, "n": "سون آپ نوشابه پت 300 سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/5kCfXUN-D7ZXjhaHmwNPTBGREHZGm3yju7PewSsND9qxLM1J.webp", "u": "عدد", "cat": "نوشابه", "p": 52250, "o": 55000, "off": 5, "max": 96}, {"id": 74442, "n": "آبمیوه هلو گلشن 200 سی سی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/YhvHT2Ctpa4z-qNUr2sYDyc-rL5g7Wj-KFUtvshw4nORcOBb.webp", "u": "عدد", "cat": "", "p": 38500, "o": 55000, "off": 30, "max": 34}, {"id": 74644, "n": "نوشیدنی انگور قرمز پت یک لیتر گلشن", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/LUahiLLSJmoxMH9OMmRKXzbEyf6UgfmmckaoEYhoy6SSIB-N.webp", "u": "عدد", "cat": "", "p": 82500, "o": 150000, "off": 45, "max": 5}, {"id": 74646, "n": "نوشیدنی لیموناد گلشن یک لیتر ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/gEibEFevYHSnlSwK09eHPyS1IXuG1ZeLFmTwvRw8kdQpgPrw.webp", "u": "عدد", "cat": "", "p": 82500, "o": 150000, "off": 45, "max": 3}]}, {"title": "کافه تنقلات", "special": false, "bg": null, "titleImg": "", "items": [{"id": 73185, "n": "اسنک چانکی پنیری مزمز 100 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/-CqNQWYeGMv_gJkqr0J73kNY11XxzJfmx8covKGZOthb7r5p.webp", "u": "عدد", "cat": "", "p": 87300, "o": 90000, "off": 3, "max": 2}, {"id": 8067, "n": "تخمه آفتابگردان طبیعت  (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Jl2Fak1uqD794xaeOLVKs4mG_gpPgk7UTgZcMicc9aIxQLdR.webp", "u": "کیلوگرم", "cat": "آجیل فله", "p": 845000, "o": 0, "off": 0, "max": 5.94}, {"id": 74708, "n": "مزمز چیپس فلفلی متوسط 65گ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/rRRb4vIox7axbw9P66pvQ5jJ8nhcroM1ySmFbwmdB0DiFEd0.webp", "u": "عدد", "cat": "", "p": 70000, "o": 0, "off": 0, "max": 15}, {"id": 9365, "n": "چی توز استیک کچاپ ویژه 70 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/sPyK_QJ4czauxGMNCr8Y4783QU9axidCS2zCwKMWZ7q06MxK.webp", "u": "عدد", "cat": "اسنک و غله", "p": 105600, "o": 110000, "off": 4, "max": 2}, {"id": 8591, "n": "فرمند دراژه پاپت بطری", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ScogfLlxtY7UG2n0ibLbUxJNIIOhAx56UjbmgKrSNtDs5VzY.webp", "u": "عدد", "cat": "پاستیل و آدامس", "p": 110000, "o": 0, "off": 0, "max": 3}, {"id": 74700, "n": "لواشک پذیرایی بزرگ جنگلی 100گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/T7OUgWcPzfhhZCBVo9_8aYAOUIPO-J2Siarb8p4owyILLOhb.webp", "u": "عدد", "cat": "", "p": 70500, "o": 75000, "off": 6, "max": 5}, {"id": 74706, "n": "مزاستیکس کچاپ مزمز 85گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/PjTB5rZEprXX7UiMnnYwRfI34spTnG3thNeop0ND3QjKpyNg.webp", "u": "عدد", "cat": "", "p": 84600, "o": 90000, "off": 6, "max": 4}, {"id": 77039, "n": "آدامس بدون شکر با طعم نعنا اکس فست", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/rFZgiDg5Edm8UwXlcrpNv6LG0T7yzJ8pZVAmzKOAmV3qVUEz.webp", "u": "عدد", "cat": "", "p": 81780, "o": 87000, "off": 6, "max": 8}, {"id": 72769, "n": "پاستیل با طعم بیسکویت و توت فرنگی دکتر بن ", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/k7DwCnnUjxd8eGUpkWE4cdd6cash5nsP2dvUp0jxpvhjpPxZ.webp", "u": "عدد", "cat": "", "p": 135000, "o": 0, "off": 0, "max": 4}, {"id": 71707, "n": "اکشن آدامس دراژه بدون شکر ویتامینه هندوانه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/DpMuCAkqhmxHP1YlZQmCY6P42sdBoggutrBuyPW6bm6zL4bG.webp", "u": "عدد", "cat": "پاستیل و آدامس", "p": 105000, "o": 0, "off": 0, "max": 5}]}, {"title": "شروع شیرین روز", "special": false, "bg": null, "titleImg": "", "items": [{"id": 8976, "n": "کره بادام زمینی تازه (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/R3qekh6e84U3pMK_v7MagEF5iQ1o_qUDriItGBtkzsI4OW72.webp", "u": "کیلوگرم", "cat": "کره بادام زمینی", "p": 1190000, "o": 0, "off": 0, "max": 1.165}, {"id": 12907, "n": "ارده کنجد (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/xKMxU2MgEjTl93fEwz3gAGsSBXQTTN9ZI0SJE4O1JaJOd3If.webp", "u": "کیلوگرم", "cat": "ارده", "p": 790000, "o": 0, "off": 0, "max": 6.768}, {"id": 8087, "n": "عسل چهل گیاه فله (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/gM4VhGm3pecjAxy9Ov0QUfP8soiGghXWJK84paMLvu02OOPC.webp", "u": "کیلوگرم", "cat": "عسل", "p": 526000, "o": 0, "off": 0, "max": 6.61}, {"id": 2952, "n": "مربای آلبالو بدر  810 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/a4-Es8hox-PyF0A13IuL6u96gmVRzxag60pthiODAhFXnNsc.webp", "u": "عدد", "cat": "مربا", "p": 540360, "o": 570000, "off": 5.2, "max": 3}, {"id": 70529, "n": "الگادو شکلات داغ کم چرب 20 ساشه 25گرم کیسه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/7lLm_I-8R-JyHB4HBv67JBp1ywrjgeefWx7ImVN2lWmzxbeO.webp", "u": "عدد", "cat": "قهوه،نسکافه و کاپوچینو", "p": 614400, "o": 640000, "off": 4, "max": 5}, {"id": 13764, "n": "دانه قهوه میکس ویژه (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/7I9TKGtdPBh9ZRyL29rabZXsqShggr4adWGqCMXGBGwA_Ifg.webp", "u": "کیلوگرم", "cat": "قهوه،نسکافه و کاپوچینو", "p": 3190000, "o": 0, "off": 0, "max": 2.755}, {"id": 70787, "n": "دانه قهوه میکس پرکافئین (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/U9fdJfRG28LnwlEf713zo4Z9NMb_Tn836NWZ6zy8LiwLTu6Q.webp", "u": "کیلوگرم", "cat": "قهوه،نسکافه و کاپوچینو", "p": 2980000, "o": 0, "off": 0, "max": 0.195}, {"id": 125754, "n": "شانا مربای توت فرنگی موسوی 225 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/jiu6R97fTkiRQeEDiWKP-Ih-_4lxyQsWQSf554_9GAIiDVDo.webp", "u": "عدد", "cat": "", "p": 161500, "o": 170000, "off": 5, "max": 2}, {"id": 125753, "n": "شانا مربای آلبالو موسوی 225 گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/YgMmBfMJjzPgeeFnZAq5o1EN4B6BnqHBLgx-eDTduo5d-fYU.webp", "u": "عدد", "cat": "", "p": 193000, "o": 0, "off": 0, "max": 2}, {"id": 125752, "n": "مربای بالنگ 225 گرمی موسوی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ZDBHJ2-jPhxwv0kkwZDpDJYE1CA4xumLjs3hPI_AKUWsSxGR.webp", "u": "عدد", "cat": "", "p": 170000, "o": 0, "off": 0, "max": 2}]}, {"title": "یکبار مصرف", "special": false, "bg": null, "titleImg": "", "items": [{"id": 74925, "n": "محافظ و روکش بهداشتی 50*40 لندی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/--xo8WqY8XKyB37BY6EXe1du_fTWowDIa-FLcXUHEaxNaNhl.webp", "u": "عدد", "cat": "", "p": 590000, "o": 0, "off": 0, "max": 15}, {"id": 74924, "n": "آیری پلاست سفره لوکس 10 متری عرض 120 سانتیمتر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/hfS8QNmv0-LqNvC-iaGUVeCJ7U3RDOwkspPvdNtb5Y_9mfqi.webp", "u": "عدد", "cat": "", "p": 195040, "o": 212000, "off": 8, "max": 8}, {"id": 74923, "n": "گلبرگ دستکش خانگی لبه دار ساق کوتاه(L)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/seAnsWoNHWl4sx3qDUeifmINp90X6edNm24p0rYPG_FjH989.webp", "u": "عدد", "cat": "", "p": 252450, "o": 255000, "off": 1, "max": 6}, {"id": 74921, "n": "گلبرگ دستکش خانگی لبه دار L", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/920Zt-uhYWd1yROkspnjPGdIcJurgJBGWYy7TzwvhuflkaeP.webp", "u": "عدد", "cat": "", "p": 292050, "o": 295000, "off": 1, "max": 21}, {"id": 74291, "n": "فویل آلومینیوم رافونه 8 متری عرض 30 سانت", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/rl_SynDbtnuQC3Gx5b3-WvR_G8JfbqS8WJeNSUvRfIF-qYlZ.webp", "u": "عدد", "cat": "", "p": 300000, "o": 0, "off": 0, "max": 33}, {"id": 74283, "n": "فویل آلومینیوم ضخیم رافونه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/m_irxzG_XlFafcqC-jsRPWoYc9EdhS5NrB3GJdmyF2aAQlVV.webp", "u": "عدد", "cat": "", "p": 217500, "o": 290000, "off": 25, "max": 27}, {"id": 71184, "n": "کیسه بهداشتی baby bag تیک پلاس", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/GY3fB9b5OSXxj2n_Sre29r982WEp5Su3-5W4TZF6ElUvPWQ6.webp", "u": "عدد", "cat": "نایلون", "p": 96040, "o": 98000, "off": 2, "max": 3}, {"id": 70408, "n": "کیسه فریزر تجزیه پذیر 100 عددی سایز بزرگ پتروکلین", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/hZdn8iw651ilNkH78R53ncIWxWSSRdBaf9SPJCwiOh7MbBqP.webp", "u": "عدد", "cat": "یکبار مصرف", "p": 111750, "o": 149000, "off": 25, "max": 34}, {"id": 70407, "n": "کیسه فریزر تجزیه پذیر 100 عددی  پشت چسب دار پتروکلین", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/ZTPy0grgsU4OeH3ZiPQ9uDfkMbbn3fVmL8u-jipcFdSz0mXJ.webp", "u": "عدد", "cat": "یکبار مصرف", "p": 169150, "o": 199000, "off": 15, "max": 45}, {"id": 16892, "n": "گلرنگ رول استرچ محافظ غذایی 50متری عرض 40سانتیمتر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/j2fKjkGoPyTdsIqZHC6qGlIFkjurOPeZYSxGmWJp9IS7yGVy.webp", "u": "عدد", "cat": "سلفون و فویل آلومینیوم", "p": 519200, "o": 590000, "off": 12, "max": 7}]}, {"title": "خوشمزه های کوچک", "special": false, "bg": null, "titleImg": "", "items": [{"id": 3383, "n": "ویفر دارک با روکش شکلاتی 5لایه کوپا", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/gcFr1F6TCdyJbI8yMkjdhUhBOp9ljp5cdJo_L1smWwO7HNFY.webp", "u": "عدد", "cat": " بیسکویت و ویفر", "p": 39600, "o": 45000, "off": 12, "max": 17}, {"id": 17690, "n": "ویفر سکلت با کرم پرتقال 45 گرم کوپا", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/rDM9j-0Y-e_XJMwk3afI03wLsOWziPTp8XSiobXU9ShScy33.webp", "u": "عدد", "cat": " بیسکویت و ویفر", "p": 48400, "o": 55000, "off": 12, "max": 32}, {"id": 124869, "n": "تافی با مغز تخمه آفتابگردان آناتا (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/8cR8aJ23FVACKEDSiJ7vLaHlxLVMVvJyiLKzTFHhWGSg6GjO.webp", "u": "کیلوگرم", "cat": "", "p": 668000, "o": 0, "off": 0, "max": 2.77}, {"id": 124868, "n": "تافی با مغز کنجد روکشدار آناتا (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/8A-C1r16KvY-MF3goXOYhhoQxu4drgdnLefB8QZQUtUOscY3.webp", "u": "کیلوگرم", "cat": "", "p": 668000, "o": 0, "off": 0, "max": 1.775}, {"id": 98056, "n": "تافی رویال توت فرنگی لاویش (هر کیلوگرم)", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/zOQM1ELOj5Wg68TVvUP0lFdtK0zXf-LdNa8rxN6aE5VsA7oV.webp", "u": "کیلوگرم", "cat": "", "p": 689000, "o": 0, "off": 0, "max": 2.4}, {"id": 98083, "n": "پروتئین بار پرتقالی سوفیت 45 گرمی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/mihNI40GzIyHTjilmCfQz7djC_61dW7Z_WKK5fSPu2zjVQtE.webp", "u": "عدد", "cat": "", "p": 140060, "o": 149000, "off": 6, "max": 2}, {"id": 98097, "n": "فان بار انار 20گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/tolUgwpEavQFoKrTDbHAwoySyC4CZEaxl2HyTUgR8TSzseKb.webp", "u": "عدد", "cat": "", "p": 65800, "o": 70000, "off": 6, "max": 5}, {"id": 98096, "n": "فان بار استوایی 20گرم", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/WkR3tuiUU0jlE1BG6eRLNn1UUfqY2yjnnvSd536Sy-nDmuAW.webp", "u": "عدد", "cat": "", "p": 65800, "o": 70000, "off": 6, "max": 7}, {"id": 98123, "n": "شکلات تخته ای توت فرنگی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/H5N8VlJPQ6djnQuKwxZdqo2T_O3QUj_itMylLW3QS332-mL1.webp", "u": "عدد", "cat": "", "p": 600000, "o": 0, "off": 0, "max": 0.85}, {"id": 98121, "n": "شکلات تخته ای موز", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/Dfi0tiOtr1ynNZtxXQ5tKF3jkD5Ytlb9Nke9Ta_3co6v4L3E.webp", "u": "عدد", "cat": "", "p": 600000, "o": 0, "off": 0, "max": 1.105}]}], "branch": {"name": "فروشگاه آنلاین", "address": "طبقه منفی ۲ هایپر مارکت مادر", "operator_phone_numbers": ["0613833"]}, "categories": [{"id": 12, "name": "اساسی و خواروبار", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/7GSJYKf1SlBnr9H9GdPIZv58zLKPEMqRu2jAVwxXeqaUBhee.webp", "color": "#FFBD7B"}, {"id": 141, "name": "نظافت منزل", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/LkeBl8msoWUqzB-Yjf5irxgepJkq1-2YTFobrjnwtHrjfESA.webp", "color": null}, {"id": 6, "name": "پروتئینی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/2pQk-ucIDv5JbkdDUYiDUt8uap_5qkSGLqAHTXYEnSuWiRu6.webp", "color": "#F4B891"}, {"id": 7, "name": "صبحانه", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/bvPd84jXpR75JPxEfyydmwwOMzHZ2xwgUZd3d8SeDoflpE6n.webp", "color": "#FCDB03"}, {"id": 4, "name": "میوه، سبزیجات", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/0Gyzmv0rAUiOexAqyZz2Mx0vUwEwBl-V79SyDaGvU1Ivp1-U.webp", "color": "#7ED882"}, {"id": 17, "name": "تنقلات", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/UPKNyVDVQq1ozLj6C6b_KCTRmuy6Sh9ZFlDgjYqppKgEx15B.webp", "color": "#F88961"}, {"id": 10, "name": "لبنیات", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/qR8rt2-TgJSmCu1iUmmUz9eBEflfwwiws64L3tkLIk5jsN-j.webp", "color": "#B3B2B2"}, {"id": 2, "name": "نوشیدنی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/9LJitKAPqBVxZvG5IBW5fbo_gdfofqKwlWlDTwHpGVogz_oD.webp", "color": "#F88B4B"}, {"id": 5, "name": "منجمد، یخچالی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/dhpmjn1-eO20TxF5uH2ZJKEl92on2dRudFZf6CCE8DaIpjmh.webp", "color": "#B2FFFF"}, {"id": 11, "name": "کنسروی و آماده", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/dvciM6tChZlBlexTcIS_zGjmqu2W85Cjebpt1ewNiL-RW2aU.webp", "color": "#7BBFFA"}, {"id": 111, "name": "شور و ترشیجات", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/yOfQVTT6BG_4NOAbpzfu4PKhTtTCT3RKiS1I1a_KfYf49aEC.webp", "color": "#E1FE61"}, {"id": 135, "name": "خشکبار، شیرینی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/e86Qz2xOwTfGH-ki5gvJxlOdnhNZ-w54XqPONC0CFOXoyuZ3.webp", "color": "#E86E07"}, {"id": 16, "name": "چاشنی، افزودنی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/5fhWS5i_kNasp_wlzYXf5kGyC1aQAPcYvg3txmkVD_F7kIL9.webp", "color": "#F78D68"}, {"id": 1, "name": "یکبار مصرف", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/n15T4kd6jPj6hyWrIvlUoy8wL9md5AXnZvxKkOjpxDABfkhB.webp", "color": "#E5E8EB"}, {"id": 3, "name": "نان و شیرینی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/JQGPNrZ_AQQML-2AJhIn5AhWm85hfyDrgrt1UwxbmQPzOAoe.webp", "color": null}, {"id": 8, "name": "مادر و کودک", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/LYKtVV6zCEJsJC61ExgPvLohzNSWA9OJDD0LwiqIijTA3TLr.webp", "color": "#EE8FC8"}, {"id": 13, "name": "سلامت و دیابت", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/cR3NmEDHpjvdUw64nep6VIsjwL54aQoe4IMiixMBiquAiRUY.webp", "color": null}, {"id": 18, "name": "آرایشی بهداشتی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/e2FweN5z7v6f5XUjwH0bU9U5KSOnFQr3D6PJjYIzZTExVias.webp", "color": "#5FD5DF"}, {"id": 9, "name": "لوازم تحریر", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/DckAJ7PAu1MiDsywbPiJlw6UjoikeIHmRb6no39cnV-tyx4J.webp", "color": "#FCDB03"}, {"id": 14, "name": "لوازم خانگی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/market/3v1klH54kHhgJj4petIv3MPJqNmXYtd7hQ3LeYulKe_738Gv.webp", "color": null}, {"id": 60, "name": "لوازم جانبی", "img": "https://avani.s3.ir-thr-at1.arvanstorage.ir/erp/d4ky50hANdrETFmFf2UGecjw7WtFNUO_3W2HQfkSGk6b2M7v.webp", "color": null}]};
+
+</script>
+<script>
+// Cart and checkout for H. Same rules, steps and strings as the real app
+// (app/market/(tabs)/cart/index.tsx and checkout.tsx); only the look is new.
+// app.js calls window.MARKET_CART(api) on pages with the "plp" body class.
+// Prices in the snapshot are already in Toman.
+window.MARKET_CART = (api) => {
+  const { S, P, D, byId, ic, fa, pimg, MOR, counter } = api;
+  const pd = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  const en = (s) => String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
+  const tm = (n) => `${fa(n)}<small>تومان</small>`;
+  const hm = (h, m = 0) => pd(`${h}:${String(m).padStart(2, "0")}`);
+  const app = () => document.getElementById("app");
+
+  // ---------- catalogue rules ----------
+  const KG = (x) => x.u !== "عدد";
+  const step = (x) => (KG(x) ? 0.5 : 1);
+  const maxOf = (x) => x.max || 10;
+  const special = (x) => (x.id % 3 === 0 ? Math.round((x.p * 0.95) / 100) * 100 : null);
+  const qtyText = (x, q) => (KG(x) ? fa(Number(q.toFixed(1))) : fa(q));
+
+  // ---------- state (memory only, so a reload starts clean) ----------
+  const qs = new URLSearchParams(location.search);
+  const CT = {
+    page: qs.get("tab") === "checkout" ? "checkout" : "cart",
+    guest: qs.has("guest"), slot: null, note: "", noteOpen: true, sheet: null, sheetFrom: null,
+    gone: [], undo: {}, similar: {},
+    timePick: "fast", slotDay: 0, slotPick: null,
+    mobile: "", authStep: 1, authCode: "", cdEnd: 0,
+    method: null, wallet: false, ration: "", unitDoor: false, recipient: null, recName: "", recPhone: "",
+    coupon: null, couponIn: "", checking: false, addr: 0, addrPick: 0,
+    otp: "", otpErr: "", verifying: false, loading: false, success: false,
+  };
+  if (qs.get("tab") === "checkout") S.tab = "cart";
+  const warn = qs.has("warn");
+
+  // One low-stock row and one out-of-stock row, so their states can be seen.
+  const pk = (t) => D.packages.find((g) => g.title === t);
+  const lowX = pk("لبنیات با کیفیت").items.find((x) => !S.cart[x.id]) || P[3];
+  const outX = pk("پایه و اساس").items.find((x) => !S.cart[x.id] && x.id !== lowX.id) || P[5];
+  CT.gone = [{ id: lowX.id, q: Math.max(maxOf(lowX) + 1, 2), kind: "low" }, { id: outX.id, q: 1, kind: "out" }];
+  if (qs.has("empty")) CT.gone = [];
+  const similarOf = (x) => pk("پایه و اساس").items.filter((y) => y.id !== x.id && !S.cart[y.id]).slice(0, 4);
+
+  const ADDR = [
+    { t: "خانه", l: "تهران، خیابان ولیعصر، بالاتر از پارک ساعی، کوچه ۱۲، پلاک ۸، واحد ۳" },
+    { t: "محل کار", l: "تهران، میدان ونک، خیابان ملاصدرا، برج نگار، طبقه ۶" },
+  ];
+  const WALLET = 1250000, SHIP = 35000, THRESH = 1000000, DOOR = 20000;
+
+  // ---------- delivery slots ----------
+  const now = new Date();
+  const fmt = (o) => new Intl.DateTimeFormat("fa-IR-u-ca-persian", o);
+  const DAYS = [0, 1, 2].map((k) => { const d = new Date(now); d.setDate(d.getDate() + k); return d; });
+  const HOURS = [[9, 11], [11, 13], [13, 15], [15, 17], [17, 19], [19, 21], [21, 23]];
+  const SLOTS = DAYS.map((d, k) => ({
+    d, k, slots: HOURS.map(([s, e], i) => ({ id: k * 10 + i + 1, k, s, e, ok: k > 0 || s > now.getHours() })),
+  }));
+  const rel = (k) => ["امروز", "فردا", ""][k];
+  const dayLine = (d) => `${fmt({ weekday: "long" }).format(d)} ${fmt({ day: "numeric" }).format(d)} ${fmt({ month: "long" }).format(d)}`;
+  const slotText = (sl) => {
+    const d = DAYS[sl.k];
+    return `تحویل ${rel(sl.k) ? rel(sl.k) + "، " : ""}${dayLine(d)} ساعت ${hm(sl.s)} تا ${hm(sl.e)}`;
+  };
+  const firstSlot = () => SLOTS.flatMap((g) => g.slots).find((s) => s.ok) || null;
+  if (CT.page === "checkout") CT.slot = firstSlot();
+  const fastText = () => {
+    const f = firstSlot();
+    if (!f) return "تحویل تا ۶۰ دقیقه";
+    const end = new Date(DAYS[f.k]); end.setHours(f.e, 0, 0, 0);
+    const min = Math.max(60, Math.round((end - Date.now()) / 60000));
+    if (min <= 60) return "تحویل تا ۶۰ دقیقه دیگر";
+    const h = Math.floor(min / 60), m = min % 60;
+    return `تحویل تا ${m ? `${fa(h)} ساعت و ${fa(m)} دقیقه` : `${fa(h)} ساعت`} دیگر`;
+  };
+
+  // ---------- totals (available lines only) ----------
+  const lines = () => Object.entries(S.cart).map(([id, q]) => [byId(+id), q]).filter(([x]) => x);
+  const T = () => {
+    let orig = 0, save = 0, retail = 0, hami = 0, n = 0;
+    lines().forEach(([x, q]) => {
+      orig += (x.o || x.p) * q; save += (x.o ? x.o - x.p : 0) * q; retail += x.p * q;
+      hami += (special(x) ?? x.p) * q; n += KG(x) ? 1 : q;
+    });
+    return { orig, save, retail, hami, n: Math.round(n) };
+  };
+  const apiMethod = () => (CT.method === "online" ? (CT.wallet ? "WALLET" : "GATEWAY") : CT.method === "hami" ? "HAMI_CARD" : CT.method ? "PAYMENT_ON_SITE" : null);
+  const shipFee = () => {
+    const t = T(), m = apiMethod(), sub = m === "HAMI_CARD" ? t.hami : t.retail;
+    const eligible = m && m !== "PAYMENT_ON_SITE";
+    return eligible && sub >= THRESH ? 0 : SHIP;
+  };
+  const shownShip = () => shipFee() + (CT.unitDoor ? DOOR : 0);
+  const finalPay = () => {
+    const t = T(), m = apiMethod(), sh = shownShip();
+    let v = m === "HAMI_CARD" ? t.hami + sh : m === "WALLET" ? Math.max(0, t.retail + sh - WALLET) : t.retail + sh;
+    if (CT.coupon) v = Math.max(0, v - CT.coupon.amount);
+    return v;
+  };
+
+  // ---------- pieces ----------
+  const toggle = (on) => `<span class="ctog ${on ? "on" : ""}"><i></i></span>`;
+  const radio = (on) => `<span class="cradio ${on ? "on" : ""}">${on ? ic("check", 12, 3) : ""}</span>`;
+  const sheetWrap = (title, body, closeLabel = "بستن") => `
+    <div class="cscrim" data-c="close"></div>
+    <div class="csheet" role="dialog" aria-label="${title}">
+      <i class="cgrab"></i>
+      <div class="csheet-h"><h4>${title}</h4><button class="cx" data-c="close" aria-label="${closeLabel}">${ic("x", 16, 2.4)}</button></div>
+      ${body}
+    </div>`;
+
+  // ---------- cart rows ----------
+  const ring = (id) => {
+    const left = Math.max(0, CT.undo[id] - Date.now());
+    return `<button class="cundo" data-c="undo" data-id="${id}">بازگرداندن<span class="cring"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle class="p" cx="12" cy="12" r="10" style="animation-duration:4000ms;animation-delay:-${4000 - left}ms"/></svg><b data-undo="${id}">${pd(String(Math.ceil(left / 1000)).padStart(2, "0"))}</b></span></button>`;
+  };
+  const qtyPill = (x, q, { gone } = {}) => {
+    const atMin = q - step(x) < step(x) - 1e-9;
+    const canInc = !gone && q + step(x) <= maxOf(x) + 1e-9;
+    return `<div class="cqty">
+      <button data-c="inc" data-id="${x.id}" ${canInc ? "" : "disabled"} aria-label="افزایش">${ic("plus", 16, 2.4)}</button>
+      <span><b>${qtyText(x, q)}</b>${KG(x) ? "<small>کیلو گرم</small>" : ""}</span>
+      <button data-c="${gone ? "gdec" : "dec"}" data-id="${x.id}" aria-label="کاهش">${ic(atMin ? "trash" : "minus", 15, 2.2)}</button>
+    </div>`;
+  };
+  const row = (x, q) => {
+    const sp = special(x);
+    return `
+    <div class="crow">
+      <div class="cimg">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}</div>
+      <div class="cbody">
+        ${x.id % 7 === 0 ? `<span class="ctag">کالابرگ</span>` : ""}
+        <div class="cnm">${x.n}</div>
+        <div class="cbot">
+          <div class="cpr">${x.o ? `<s>${fa(x.o)}</s>` : ""}<b>${tm(x.p)}</b></div>
+          ${CT.undo[x.id] ? ring(x.id) : qtyPill(x, q)}
+        </div>
+        ${sp ? `<div class="chami"><img src="${api.hamiImg}" alt=""><span>قیمت با حامی کارت</span><b>${tm(sp)}</b></div>` : ""}
+      </div>
+    </div>`;
+  };
+  const goneRow = (g) => {
+    const x = byId(g.id);
+    if (g.kind === "low") return `
+      <div class="crow low">
+        <p class="cwarn">${ic("info", 14, 2.2)}موجودی کالا از مقدار انتخابی شما کمتر است در صورت تغییر ندادن مقدار انتخاب شده، کالا به صورت خودکار از سبد حذف میشود.</p>
+        <div class="cimg">${pimg(x)}</div>
+        <div class="cbody">
+          <div class="cnm">${x.n}</div>
+          <div class="cbot"><div class="cpr"><span class="cleft">فقط ${qtyText(x, maxOf(x))} ${KG(x) ? "کیلو" : "عدد"} موجود است</span></div>${qtyPill(x, g.q, { gone: true })}</div>
+        </div>
+      </div>`;
+    const sims = similarOf(x), open = CT.similar[x.id];
+    return `
+      <div class="crow out">
+        <div class="cimg">${pimg(x)}</div>
+        <div class="cbody">
+          <div class="cnm">${x.n}</div>
+          <div class="cbot">
+            <span class="cna">ناموجود</span>
+            <div class="cout-acts">
+              ${sims.length ? `<button class="csim ${open ? "on" : ""}" data-c="sim" data-id="${x.id}" aria-label="${open ? "بستن کالاهای مشابه" : "نمایش کالاهای مشابه"}">کالاهای مشابه${ic("down", 14, 2.4)}</button>` : ""}
+              <button class="cdel" data-c="del" data-id="${x.id}" aria-label="حذف ${x.n} از سبد خرید">${ic("trash", 15, 2.2)}</button>
+            </div>
+          </div>
+        </div>
+        ${open ? `<div class="csims">${sims.map((y) => `
+          <div class="csim-c"><span class="csim-i">${pimg(y)}</span><div><div class="cnm">${y.n}</div><b>${tm(special(y) && CT.method === "hami" ? special(y) : y.p)}</b></div>
+          <button data-c="swap" data-id="${x.id}" data-to="${y.id}" aria-label="جایگزینی با ${y.n}">${ic("plus", 16, 2.6)}</button></div>`).join("")}</div>` : ""}
+      </div>`;
+  };
+
+  const recs = () => {
+    const list = pk("خوشمزه های کوچک").items.filter((x) => !S.cart[x.id]).slice(0, 8);
+    if (!list.length) return "";
+    return `
+      <section class="crec">
+        <div class="crec-rail"><span>${ic("bell", 18, 2)}</span><h3>${MOR("یــادت <em>نـــــره !</em>")}</h3></div>
+        <div class="crec-list">${list.map((x) => `
+          <div class="crec-c">
+            <div class="img">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}${counter(x)}</div>
+            ${x.o ? `<s>${fa(x.o)}</s>` : "<s></s>"}<b>${tm(x.p)}</b>
+          </div>`).join("")}</div>
+      </section>`;
+  };
+
+  const receipt = (rows) => `
+    <section class="crcpt">
+      <h3>${MOR("صورتحساب")}</h3>
+      ${rows.map(([k, v, cls = ""]) => `<div class="crr ${cls}"><span>${k}</span><b>${v}</b></div>`).join("")}
+    </section>`;
+
+  const cartBtn = () => {
+    if (CT.guest) return ["ورود / ثبت‌نام", "auth"];
+    return ["ادامه", CT.slot ? "go" : "time"];
+  };
+
+  const cartPage = () => {
+    const ls = lines();
+    if (!ls.length && !CT.gone.length) return `
+      <div class="cempty">
+        <div class="cempty-art">
+          <svg viewBox="0 0 160 140" aria-hidden="true">
+            <ellipse cx="80" cy="128" rx="54" ry="7" fill="#E3EAF3"/>
+            <path d="M26 30h16l14 62a8 8 0 0 0 8 6h54a8 8 0 0 0 8-6l10-44H50" fill="none" stroke="#2F6DB3" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="66" cy="114" r="8" fill="#2F6DB3"/><circle cx="114" cy="114" r="8" fill="#2F6DB3"/>
+            <path d="M74 62l24 20M98 62 74 82" stroke="#9EC65B" stroke-width="7" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>${MOR("سبد خرید شما خالی است!")}</h4>
+      </div>`;
+    const t = T();
+    return `
+      <header class="chdr">
+        <h1>سبد خرید <small>( ${pd(ls.length)} کالا )</small></h1>
+        <button class="cclear" data-c="sheet" data-s="clear" aria-label="حذف همه محصولات سبد خرید">${ic("trash", 16, 2.1)}حذف همه</button>
+      </header>
+      ${warn ? `<div class="cnote-warn">${ic("info", 17, 2)}<span>از ساعت ${pd("14:00")} تا ${pd("16:00")} بعضی روش‌های پرداخت موقتاً غیرفعال هستند.</span></div>` : ""}
+      <section class="clist">${ls.map(([x, q]) => row(x, q)).join("")}${CT.gone.map(goneRow).join("")}</section>
+      <section class="cacc ${CT.noteOpen ? "on" : ""}">
+        <button class="cacc-h" data-c="notetoggle"><b>توضیحات سفارش</b>${ic("down", 16, 2.2)}</button>
+        ${CT.noteOpen ? `<textarea data-in="note" rows="3" placeholder="برای فروشگاه یادداشتی بنویس">${CT.note}</textarea>` : ""}
+      </section>
+      ${recs()}
+      ${receipt([[`جمع خرید <small>(${pd(ls.length)} کالا)</small>`, tm(t.orig)], ["جمع تخفیف کالاها", tm(t.save), "g"]])}
+      <div class="cpad"></div>`;
+  };
+
+  // ---------- checkout ----------
+  const mapArt = () => `
+    <div class="cmap" aria-hidden="true">
+      <svg viewBox="0 0 360 110" preserveAspectRatio="xMidYMid slice">
+        <rect width="360" height="110" fill="#E9F0F7"/>
+        <path d="M250 -10c30 30 20 60 60 70s40 40 60 50" fill="none" stroke="#CFE2F6" stroke-width="16"/>
+        <ellipse cx="70" cy="24" rx="44" ry="22" fill="#DDEBC8"/>
+        <g stroke="#fff" stroke-linecap="round" fill="none">
+          <path d="M-10 64h380M150 -10v130" stroke-width="11"/>
+          <path d="M-10 18l120 12M230 -10l-20 130M20 120l60-60M260 100h110M300 -10v60" stroke-width="6"/>
+        </g>
+      </svg>
+      <span class="cpin"><b>مقصد</b><i></i></span>
+    </div>`;
+  const cRow = (title, text, act, edit = true) => `
+    <button class="crow2" data-c="${act}">
+      <span class="grow"><b>${title}</b><span>${text}</span></span>
+      ${edit ? `<span class="cedit">ویرایش</span>` : ""}
+    </button>`;
+  const methodRow = (k, title, desc, extra = "") => `
+    <div class="cpm ${CT.method === k ? "on" : ""}">
+      <button class="cpm-h" data-c="method" data-m="${k}">
+        <span class="grow"><b>${title}</b>${desc ? `<span>${desc}</span>` : ""}</span>${radio(CT.method === k)}
+      </button>
+      ${CT.method === k && extra ? `<div class="cpm-x">${extra}</div>` : ""}
+    </div>`;
+
+  const checkoutPage = () => {
+    const t = T(), a = ADDR[CT.addr], free = `مبلغ بالای ${fa(THRESH)} تومان ارسال رایگان است`;
+    const ship = shownShip(), m = CT.method;
+    return `
+      <header class="chdr ck">
+        <button class="pback" data-c="back" aria-label="بازگشت از پرداخت">${ic("back", 20, 2.2)}</button>
+        <h1>پرداخت</h1>
+      </header>
+      <section class="ccard">
+        <h3 class="ch3">روش دریافت سفارش</h3>
+        ${mapArt()}
+        ${cRow(a.t || "آدرس", a.l || "آدرس تحویل انتخاب نشده است", "addr")}
+        ${cRow("زمان تحویل", CT.slot ? slotText(CT.slot) : "زمان تحویل انتخاب نشده است", "slot")}
+        <button class="crow2" data-c="door"><span class="grow"><b>تحویل درب واحد</b><span>هزینه اضافه: ${DOOR ? `${fa(DOOR)} تومان` : "رایگان"}</span></span>${toggle(CT.unitDoor)}</button>
+        <button class="crow2" data-c="rec"><span class="grow"><b>تحویل گیرنده شخص دیگری است؟</b>${CT.recipient ? `<span>مشخصات: ${CT.recipient.name} - ${pd(CT.recipient.phone)}</span>` : ""}</span>${toggle(!!CT.recipient || CT.sheet === "recipient")}</button>
+      </section>
+      <section class="ccode">
+        ${CT.coupon ? `
+          <div class="ccode-ok">
+            <span class="grow"><b>کد تخفیف ${CT.coupon.code} اعمال شد.</b><span>${fa(CT.coupon.amount)} تومان</span></span>
+            <button data-c="uncoupon" aria-label="حذف کد تخفیف">${ic("x", 14, 2.6)}</button>
+          </div>` : `
+          <label class="ccode-in">${ic("tag", 18, 2)}<input data-in="couponIn" value="${CT.couponIn}" placeholder="کد تخفیف دارید؟" autocomplete="off"></label>
+          <button class="ccode-btn" data-c="coupon" ${CT.checking ? "disabled" : ""}>${CT.checking ? "در حال بررسی" : "افزودن کد تخفیف"}</button>`}
+      </section>
+      <section class="ccard">
+        <h3 class="ch3">انتخاب روش پرداخت</h3>
+        ${methodRow("online", "پرداخت اینترنتی", free, `
+          <button class="cwal" data-c="wallet"><span class="ccheck ${CT.wallet ? "on" : ""}">${CT.wallet ? ic("check", 12, 3) : ""}</span><span class="grow">موجودی کیف پول</span><b>${tm(WALLET)}</b></button>`)}
+        ${methodRow("site", "پرداخت در محل", "پرداخت پس از دریافت و بررسی کالا در محل")}
+        ${methodRow("hami", "پرداخت با حامی کارت مادر", free)}
+        ${methodRow("ration", "پرداخت با کالابرگ (پرداخت در محل)", "پرداخت از طریق اعتبار کالابرگ الکترونیکی", `
+          <input class="cration" data-in="ration" inputmode="numeric" value="${pd(CT.ration)}" placeholder="* تعداد نفرات را وارد کنید ">`)}
+      </section>
+      ${receipt([
+        [`جمع خرید ( ${pd(t.n)}کالا )`, tm(t.orig)],
+        ["جمع تخفیف کالاها", tm(t.save), "g"],
+        ...(CT.coupon ? [["کد تخفیف", tm(CT.coupon.amount)]] : []),
+        ["هزینه ارسال", ship ? tm(ship) : "رایگان"],
+      ])}
+      <div class="cpad ck"></div>`;
+  };
+
+  // ---------- sheets and modals ----------
+  const slotSheet = () => {
+    const g = SLOTS[CT.slotDay];
+    return sheetWrap("انتخاب زمان تحویل", `
+      <p class="csub">زمان دلخواه خود را برای تحویل سفارش انتخاب کنید.</p>
+      <div class="cdays">${SLOTS.map((d) => `
+        <button class="cday ${d.k === CT.slotDay ? "on" : ""}" data-c="day" data-k="${d.k}"><small>${rel(d.k) || "&nbsp;"}</small><b>${dayLine(d.d)}</b></button>`).join("")}</div>
+      <div class="cslots">${g.slots.map((s) => `
+        <button class="cslot ${s.ok ? "" : "na"} ${CT.slotPick && CT.slotPick.id === s.id ? "on" : ""}" data-c="pick" data-id="${s.id}" ${s.ok ? "" : "disabled"}>
+          ${radio(CT.slotPick && CT.slotPick.id === s.id)}<span class="t">${hm(s.s)} تا ${hm(s.e)}</span>
+        </button>`).join("")}</div>
+      <button class="cbtn wide" data-c="slotok" ${CT.slotPick ? "" : "disabled"}>تایید</button>`, "بستن انتخاب زمان تحویل");
+  };
+  const sheets = {
+    clear: () => sheetWrap("حذف همه محصولات", `
+      <p class="csub big">آیا مطمئن هستید که می‌خواهید تمام محصولات را از سبد خرید حذف کنید؟</p>
+      <div class="cpair"><button class="cbtn danger" data-c="clearok">حذف همه</button><button class="cbtn ghost" data-c="close">انصراف</button></div>`, "بستن حذف همه محصولات"),
+    time: () => sheetWrap("انتخاب زمان تحویل", `
+      <button class="copt ${CT.timePick === "fast" ? "on" : ""}" data-c="fast">${radio(CT.timePick === "fast")}<span class="grow"><b>ارسال سریع</b><span>${fastText()}</span></span><i class="cbolt">${ic("bolt", 18, 2)}</i></button>
+      <button class="copt" data-c="sched">${radio(false)}<span class="grow"><b>انتخاب زمان تحویل</b><span>زمان دلخواه خود را برای تحویل سفارش انتخاب کنید.</span></span>${ic("chev", 16, 2.2)}</button>
+      <button class="cbtn wide" data-c="timeok">تایید</button>`, "بستن انتخاب زمان تحویل"),
+    slot: slotSheet,
+    auth: () => sheetWrap(CT.authStep === 1 ? "ورود یا ثبت نام" : "کد تایید", CT.authStep === 1 ? `
+      <div class="cauth-hi"><b>${MOR("سلام!")}</b><span>لطفا شماره موبایل خود را وارد کنید.</span></div>
+      <input class="cfield ltr" data-in="mobile" inputmode="numeric" value="${pd(CT.mobile)}" placeholder="مثال ۰۹۱۲۳۴۵۶۷۸۹" autofocus>
+      <p class="cterms">ورود شما به معنای پذیرش <a>شرایط و قوانین مادرمارکت</a> است.</p>
+      <button class="cbtn wide" data-c="authok" data-ok="mobile" ${/^09\d{9}$/.test(CT.mobile) ? "" : "disabled"}>تایید</button>` : `
+      <p class="csub big">کد ارسال‌شده به شماره ${pd(CT.mobile)} را وارد کنید.</p>
+      <label class="cotp n5"><input data-in="authCode" inputmode="numeric" maxlength="5" autocomplete="one-time-code" autofocus>${[0, 1, 2, 3, 4].map(() => "<span></span>").join("")}</label>
+      <div class="cotp-row"><button data-c="editnum">${ic("note", 15, 2)}ویرایش شماره</button><button data-c="resend" data-cd-btn disabled>دریافت مجدد کد <b data-cd></b></button></div>
+      <button class="cbtn wide" data-c="authcode" disabled data-ok="authCode">تایید</button>`),
+    addr: () => sheetWrap("انتخاب آدرس", `
+      <button class="cadd">${ic("plus", 18, 2.4)}افزودن آدرس جدید</button>
+      ${ADDR.map((a, i) => `<button class="caddr ${CT.addrPick === i ? "on" : ""}" data-c="addrpick" data-i="${i}">${radio(CT.addrPick === i)}<span class="grow"><b>${a.t}</b><span>${a.l}</span></span></button>`).join("")}
+      <button class="cbtn wide" data-c="addrok">ذخیره</button>`),
+    recipient: () => sheetWrap("اطلاعات تحویل گیرنده", `
+      <p class="csub">برای تحویل سفارش به شخص دیگر، اطلاعات گیرنده را وارد کنید.</p>
+      <label class="clbl">نام و نام خانوادگی<input class="cfield" data-in="recName" value="${CT.recName}"></label>
+      <label class="clbl">شماره تماس<input class="cfield ltr" data-in="recPhone" inputmode="numeric" value="${pd(CT.recPhone)}"></label>
+      <p class="cerr" data-rec-err></p>
+      <button class="cbtn wide" data-c="recok" data-ok="rec">تایید</button>`, "بستن اطلاعات تحویل گیرنده"),
+  };
+  const modal = (inner, closeAct = "close") => `<div class="cscrim" data-c="${closeAct}"></div><div class="cmodal" role="dialog">${inner}</div>`;
+  const modals = {
+    confirm: () => modal(`
+      <div class="cmodal-h"><h4>تأیید ثبت سفارش</h4><button class="cx" data-c="close" aria-label="بستن تایید ثبت سفارش">${ic("x", 16, 2.4)}</button></div>
+      <p>${CT.method === "ration" ? "آیا مطمئن هستید که می‌خواهید این سفارش را با روش کالابرگ ثبت کنید؟" : "آیا مطمئن هستید که می‌خواهید این سفارش را با روش پرداخت در محل ثبت کنید؟"}</p>
+      <div class="cpair"><button class="cbtn" data-c="siteok">ثبت سفارش</button><button class="cbtn ghost" data-c="close">انصراف</button></div>`),
+    otp: () => modal(`
+      <div class="cmodal-h"><h4>تأیید پرداخت حامی کارت</h4><button class="cx" data-c="otpclose" aria-label="بستن">${ic("x", 16, 2.4)}</button></div>
+      <div class="cotp-card"><img src="${api.hamiImg}" alt=""></div>
+      <p>کد 6 رقمی ارسال شده به شماره موبایل شما را وارد کنید</p>
+      <label class="cotp n6 ${CT.otpErr ? "err" : ""}"><input data-in="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" autofocus>${[0, 1, 2, 3, 4, 5].map(() => "<span></span>").join("")}</label>
+      <p class="cerr" data-otp-err>${CT.otpErr}</p>
+      <p class="ctimer"><b data-cd></b> تا دریافت مجدد کد</p>
+      <div class="cpair"><button class="cbtn" data-c="otpok" data-ok="otp" disabled>تأیید پرداخت</button><button class="cbtn ghost" data-c="otpclose">انصراف</button></div>`, "noop"),
+  };
+  const bar = () => {
+    if (!lines().length && !CT.gone.length) return "";
+    if (CT.page === "checkout" && lines().length) return `
+      <div class="cbar ck">
+        <div><small>مجموع خرید</small><b>${tm(finalPay())}</b></div>
+        <button class="cbtn ${CT.method ? "" : "dim"}" data-c="pay" ${CT.loading ? "disabled" : ""}>${CT.loading ? "در حال ثبت..." : "تایید و پرداخت"}</button>
+      </div>`;
+    const t = T(), [label] = cartBtn();
+    return `
+      <div class="cbar">
+        <div><small>مجموع خرید</small><b>${tm(CT.method === "hami" ? t.hami : t.retail)}</b></div>
+        <button class="cbtn" data-c="cta">${label}</button>
+      </div>`;
+  };
+  const overlay = () => {
+    if (S.tab !== "cart") return "";
+    let out = bar();
+    if (CT.sheet && sheets[CT.sheet]) out += sheets[CT.sheet]();
+    if (CT.sheet && modals[CT.sheet]) out += modals[CT.sheet]();
+    if (CT.loading) out += `<div class="cload"><div><i></i><b>در حال ثبت سفارش</b></div></div>`;
+    if (CT.success) out += `
+      <div class="cdone">
+        <div class="cdone-art"><span>${ic("check", 46, 3)}</span>${[...Array(14)].map((_, i) => `<i style="--i:${i}"></i>`).join("")}</div>
+        <h2>${MOR("سفارش شما با موفقیت ثبت شد !")}</h2>
+        <div class="cdone-b"><button class="cbtn light" data-c="doneorders">مشاهده سفارش</button><button class="cbtn ghost w" data-c="donehome">رفتن به صفحه اصلی</button></div>
+      </div>`;
+    return out;
+  };
+
+  // ---------- behaviour ----------
+  const render = (keep = true) => api.render(keep);
+  let toastTimer;
+  const toast = (msg) => setTimeout(() => {
+    app().querySelectorAll(".ctoast").forEach((n) => n.remove());
+    const el = document.createElement("div");
+    el.className = "ctoast"; el.textContent = msg;
+    app().appendChild(el);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.remove(), 3000);
+  }, 0);
+  const open = (s, from) => { CT.sheet = s; CT.sheetFrom = from || CT.sheetFrom; render(); };
+  const close = () => {
+    if (CT.sheet === "recipient") {
+      const ok = CT.recName.trim() && /^09\d{9}$/.test(CT.recPhone);
+      if (!ok) CT.recipient = null;
+    }
+    CT.sheet = null; render();
+  };
+  const goCheckout = () => { CT.sheet = null; CT.page = "checkout"; render(false); };
+  const openSlots = (from) => {
+    CT.slotPick = CT.slot; CT.slotDay = CT.slot ? CT.slot.k : (firstSlot() || { k: 0 }).k;
+    open("slot", from);
+  };
+  const success = () => {
+    CT.loading = false; CT.success = true; CT.sheet = null;
+    S.cart = {}; CT.gone = []; CT.note = ""; CT.recipient = null; CT.unitDoor = false; CT.coupon = null; CT.couponIn = "";
+    CT.method = null; CT.wallet = false; CT.slot = null; CT.page = "cart";
+    render(false);
+  };
+  const submit = (after) => { CT.loading = true; render(); setTimeout(after, 1300); };
+
+  const ACT = {
+    close, noop: () => {},
+    sheet: (d) => open(d.s),
+    clearok: () => { S.cart = {}; CT.gone = []; CT.sheet = null; render(false); },
+    inc: (d) => {
+      const g = CT.gone.find((r) => r.id === +d.id);
+      if (g) return;
+      const x = byId(+d.id); S.cart[x.id] = Math.min(maxOf(x), (S.cart[x.id] || 0) + step(x)); render();
+    },
+    dec: (d) => {
+      const x = byId(+d.id), q = S.cart[x.id];
+      if (q - step(x) < step(x) - 1e-9) { CT.undo[x.id] = Date.now() + 4000; return render(); }
+      S.cart[x.id] = Number((q - step(x)).toFixed(1)); render();
+    },
+    undo: (d) => { delete CT.undo[d.id]; render(); },
+    gdec: (d) => {
+      const g = CT.gone.find((r) => r.id === +d.id), x = byId(g.id), q = Number((g.q - step(x)).toFixed(1));
+      if (q < step(x) - 1e-9) CT.gone = CT.gone.filter((r) => r !== g);
+      else if (maxOf(x) >= q) { CT.gone = CT.gone.filter((r) => r !== g); S.cart[x.id] = q; }
+      else g.q = q;
+      render();
+    },
+    del: (d) => { CT.gone = CT.gone.filter((r) => r.id !== +d.id); render(); },
+    sim: (d) => { CT.similar[d.id] = !CT.similar[d.id]; render(); },
+    swap: (d) => { const y = byId(+d.to); S.cart[y.id] = step(y); CT.gone = CT.gone.filter((r) => r.id !== +d.id); render(); },
+    cta: () => {
+      const [, a] = cartBtn();
+      if (a === "auth") { CT.authStep = 1; return open("auth"); }
+      if (a === "time") { CT.timePick = "fast"; return open("time"); }
+      if (!CT.slot || !CT.slot.ok) return openSlots("cart");
+      goCheckout();
+    },
+    notetoggle: () => { CT.noteOpen = !CT.noteOpen; render(); },
+    fast: () => { CT.timePick = "fast"; render(); },
+    sched: () => openSlots("cart"),
+    timeok: () => {
+      const f = firstSlot();
+      if (!f) { toast("زمان تحویل فعالی برای ارسال سریع پیدا نشد"); return openSlots("cart"); }
+      CT.slot = f; goCheckout();
+    },
+    day: (d) => { CT.slotDay = +d.k; CT.slotPick = null; render(); },
+    pick: (d) => { CT.slotPick = SLOTS.flatMap((g) => g.slots).find((s) => s.id === +d.id); render(); },
+    slotok: () => {
+      CT.slot = CT.slotPick;
+      if (CT.sheetFrom === "checkout") { CT.sheet = null; return render(); }
+      goCheckout();
+    },
+    authok: () => { CT.authStep = 2; CT.authCode = ""; CT.cdEnd = Date.now() + 120000; render(); toast("کد تایید به شماره موبایل شما ارسال شد."); },
+    editnum: () => { CT.authStep = 1; render(); },
+    resend: () => { CT.cdEnd = Date.now() + 120000; render(); toast("کد تایید به شماره موبایل شما ارسال شد."); },
+    authcode: () => { CT.guest = false; CT.sheet = null; render(); toast("ورود شما با موفقیت انجام شد."); },
+
+    back: () => { CT.page = "cart"; render(false); },
+    addr: () => { CT.addrPick = CT.addr; open("addr"); },
+    addrpick: (d) => { CT.addrPick = +d.i; render(); },
+    addrok: () => { const changed = CT.addrPick !== CT.addr; CT.addr = CT.addrPick; CT.sheet = null; render(); if (changed) toast("آدرس با موفقیت تغییر کرد"); },
+    slot: () => openSlots("checkout"),
+    door: () => { CT.unitDoor = !CT.unitDoor; render(); },
+    rec: () => {
+      if (CT.recipient) { CT.recipient = null; CT.recName = ""; CT.recPhone = ""; return render(); }
+      open("recipient");
+    },
+    recok: () => { CT.recipient = { name: CT.recName.trim(), phone: CT.recPhone }; CT.sheet = null; render(); },
+    coupon: () => {
+      const code = CT.couponIn.trim();
+      if (!code) return toast("لطفا کد تخفیف را وارد کنید");
+      CT.checking = true; render();
+      setTimeout(() => {
+        CT.checking = false;
+        if (/^(madar|yalda)/i.test(code)) CT.coupon = { code: code.toUpperCase(), amount: 50000 };
+        else toast("کد تخفیف نامعتبر است");
+        render();
+      }, 800);
+    },
+    uncoupon: () => { CT.coupon = null; CT.couponIn = ""; render(); },
+    method: (d) => {
+      CT.method = CT.method === d.m ? null : d.m;
+      if (CT.method !== "online") CT.wallet = false;
+      render();
+      if (CT.method === "ration") setTimeout(() => { const i = app().querySelector(".cration"); if (i) { i.focus(); i.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 180);
+    },
+    wallet: () => { CT.wallet = !CT.wallet; render(); },
+    pay: () => {
+      if (CT.loading) return;
+      if (!CT.slot || !CT.slot.ok) return openSlots("checkout");
+      if (!CT.method) return toast("لطفا روش پرداخت را انتخاب کنید");
+      if (CT.method === "ration" && !(+CT.ration >= 1)) return toast("لطفا تعداد نفرات کالابرگ را وارد کنید");
+      if (CT.method === "site" || CT.method === "ration") return open("confirm");
+      if (CT.method === "hami") return submit(() => { CT.loading = false; CT.otp = ""; CT.otpErr = ""; CT.cdEnd = Date.now() + 120000; open("otp"); });
+      if (apiMethod() === "WALLET" && WALLET >= T().retail + shipFee()) return submit(() => { toast("سفارش شما با موفقیت ثبت شد"); success(); });
+      submit(() => { toast("سفارش شما با موفقیت پرداخت شد"); success(); });
+    },
+    siteok: () => { CT.sheet = null; submit(() => { toast("سفارش شما با موفقیت ثبت شد"); success(); }); },
+    otpclose: () => { CT.sheet = null; CT.otp = ""; CT.otpErr = ""; render(); },
+    otpok: () => {
+      if (CT.otp === "000000") { CT.otpErr = "کد وارد شده اشتباه است."; return render(); }
+      CT.verifying = true; success();
+    },
+    doneorders: () => { CT.success = false; api.setTab("orders"); },
+    donehome: () => { CT.success = false; api.setTab("home"); },
+  };
+
+  // Inputs update their own state and the few things that depend on them,
+  // without a full re-render, so the keyboard stays up.
+  const DIGITS = { mobile: 11, authCode: 5, otp: 6, recPhone: 11, ration: 3 };
+  const sync = () => {
+    const root = app();
+    root.querySelectorAll(".cotp").forEach((l) => {
+      const v = l.querySelector("input").value;
+      l.querySelectorAll("span").forEach((s, i) => { s.textContent = pd(v[i] || ""); s.classList.toggle("f", i === v.length); });
+    });
+    const ok = {
+      mobile: /^09\d{9}$/.test(CT.mobile), authCode: CT.authCode.length === 5, otp: CT.otp.length === 6,
+      rec: !!CT.recName.trim() && /^09\d{9}$/.test(CT.recPhone),
+    };
+    root.querySelectorAll("[data-ok]").forEach((b) => { b.disabled = !ok[b.dataset.ok]; });
+    const re = root.querySelector("[data-rec-err]");
+    if (re) re.textContent = CT.recPhone.length > 1 && !CT.recPhone.startsWith("09") ? "شماره موبایل وارد شده معتبر نیست" : "";
+  };
+  const onInput = (e) => {
+    const el = e.target, k = el.dataset && el.dataset.in;
+    if (!k) return;
+    if (k in DIGITS) {
+      const v = en(el.value).slice(0, DIGITS[k]);
+      CT[k] = v;
+      const shown = el.closest(".cotp") ? v : pd(v);
+      if (el.value !== shown) el.value = shown;
+    } else CT[k] = el.value;
+    if (k === "couponIn" && CT.coupon) CT.coupon = null;
+    if (k === "otp" && CT.otpErr) { CT.otpErr = ""; el.closest(".cotp").classList.remove("err"); app().querySelector("[data-otp-err]").textContent = ""; }
+    sync();
+    if (k === "authCode" && CT.authCode.length === 5) setTimeout(ACT.authcode, 250);
+    if ((k === "otp" && CT.otp.length === 6) || (k === "authCode" && CT.authCode.length === 5)) el.blur();
+  };
+
+  const onClick = (e) => {
+    const t = e.target.closest("[data-c]");
+    if (!t || !app().contains(t) || t.disabled) return;
+    const fn = ACT[t.dataset.c];
+    if (fn) { e.stopPropagation(); fn(t.dataset); }
+  };
+
+  // Countdowns: undo rings, OTP resend timers.
+  setInterval(() => {
+    const root = app(); if (!root) return;
+    let expired = false;
+    Object.entries(CT.undo).forEach(([id, end]) => {
+      const left = end - Date.now();
+      if (left <= 0) { delete CT.undo[id]; delete S.cart[id]; expired = true; return; }
+      const b = root.querySelector(`[data-undo="${id}"]`);
+      if (b) b.textContent = pd(String(Math.ceil(left / 1000)).padStart(2, "0"));
+    });
+    if (expired) render();
+    const cd = root.querySelector("[data-cd]");
+    if (cd) {
+      const left = Math.max(0, Math.ceil((CT.cdEnd - Date.now()) / 1000));
+      cd.textContent = pd(`${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`);
+      const rb = root.querySelector("[data-cd-btn]");
+      if (rb) rb.disabled = left > 0;
+    }
+  }, 250);
+
+  return {
+    screen: () => (CT.page === "checkout" && lines().length ? checkoutPage() : (CT.page = "cart", cartPage())),
+    overlay,
+    noTabs: () => S.tab === "cart" && CT.page === "checkout" && lines().length > 0,
+    onTab: () => { CT.page = "cart"; CT.sheet = null; },
+    bind: (root) => {
+      root.addEventListener("click", onClick, true);
+      root.addEventListener("input", onInput);
+    },
+    after: () => {
+      sync();
+      const f = app().querySelector(".csheet [autofocus], .cmodal [autofocus]");
+      if (f && document.activeElement !== f) f.focus({ preventScroll: true });
+    },
+  };
+};
 
 </script>
 <script>
@@ -1350,7 +2229,12 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   }
 
   const TABS = [["home", "home", "خانه"], ["cart", "cart", "سبدخرید"], ["orders", "orders", "سفارشات"], ["profile", "user", "پروفایل"]];
-  const SCREENS = { home, cart, orders, profile };
+  // H brings its own cart and checkout (src/cart-h.js).
+  const EXT = PLP && window.MARKET_CART ? window.MARKET_CART({
+    S, P, D, byId, ic, fa, pimg, MOR, counter, hamiImg: "data:image/webp;base64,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",
+    render: (keep) => render(keep), setTab: (t) => { S.tab = t; VIEWS.length = 0; render(false); },
+  }) : null;
+  const SCREENS = { home, cart: EXT ? EXT.screen : cart, orders, profile };
 
   const app = document.getElementById("app");
   let scrollTop = 0;
@@ -1359,22 +2243,24 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     scrollTop = keepScroll && sc ? sc.scrollTop : 0;
     const n = cartCount();
     app.innerHTML = `
-      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}
-      <nav class="tabs">${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
+      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}${EXT ? EXT.overlay() : ""}
+      <nav class="tabs" ${EXT && EXT.noTabs() ? "hidden" : ""}>${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
     app.querySelector(".scroll").scrollTop = scrollTop;
     const on = app.querySelector(".pcats .on");
     if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+    if (EXT) EXT.after();
     const input = app.querySelector("[data-input]");
     if (input && focusSearch) { focusSearch = false; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     save();
   };
 
+  if (EXT) EXT.bind(app);
   app.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-add],[data-sub],[data-slot],[data-pay],[data-of],[data-clear]" +
       (PLP ? ",[data-cat],[data-sec],[data-search],[data-back],[data-sub-cat],[data-sheet],[data-sheet-close],[data-sort],[data-q],[data-clear-recent]" : ""));
     if (!t) return;
     const d = t.dataset;
-    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; return render(false); }
+    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; if (EXT) EXT.onTab(); return render(false); }
     if (PLP && !d.add && !d.sub) {
       const top = view();
       if (d.cat) {
