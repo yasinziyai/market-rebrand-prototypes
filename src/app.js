@@ -595,7 +595,7 @@
         ["wallet", "کیف پول و برداشت", "", ""],
         ["ret", "مرجوعی‌های من", "", ""],
         ["pin", "آدرس‌های من", "۲ آدرس", ""],
-      ].map(([i, t, s, tag]) => `<div class="mi"><span class="mic">${ic(i, 19)}</span><div class="grow"><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ""}</div>${tag ? `<span class="tag">${tag}</span>` : ""}<span class="muted">${ic("chev", 16)}</span></div>`).join("")}
+      ].map(([i, t, s, tag]) => `<div class="mi" ${t === "مرجوعی‌های من" ? 'data-o="returns"' : ""}><span class="mic">${ic(i, 19)}</span><div class="grow"><div class="t">${t}</div>${s ? `<div class="s">${s}</div>` : ""}</div>${tag ? `<span class="tag">${tag}</span>` : ""}<span class="muted">${ic("chev", 16)}</span></div>`).join("")}
     </div>
     <div class="menu">
       <div class="mi"><span class="mic">${ic("help", 19)}</span><div class="grow t">پشتیبانی و تماس</div><span class="muted">${ic("chev", 16)}</span></div>
@@ -743,12 +743,21 @@
   }
 
   const TABS = [["home", "home", "خانه"], ["cart", "cart", "سبدخرید"], ["orders", "orders", "سفارشات"], ["profile", "user", "پروفایل"]];
-  // H brings its own cart and checkout (src/cart-h.js).
-  const EXT = PLP && window.MARKET_CART ? window.MARKET_CART({
+  // H brings its own cart and checkout (src/cart-h.js) and orders
+  // (src/orders-h.js); both get the same small API.
+  const API = {
     S, P, D, byId, ic, fa, pimg, MOR, counter, hamiImg: "assets/images/hamicard-front.webp",
-    render: (keep) => render(keep), setTab: (t) => { S.tab = t; VIEWS.length = 0; render(false); },
-  }) : null;
-  const SCREENS = { home, cart: EXT ? EXT.screen : cart, orders, profile };
+    render: (keep) => render(keep),
+    setTab: (t) => { S.tab = t; VIEWS.length = 0; EXTS.forEach((x) => x.onTab && x.onTab(t)); render(false); },
+    placed: (...a) => EXTS.forEach((x) => x.placed && x.placed(...a)),
+  };
+  const EXT = PLP && window.MARKET_CART ? window.MARKET_CART(API) : null;
+  const OEXT = PLP && window.MARKET_ORDERS ? window.MARKET_ORDERS(API) : null;
+  const EXTS = [EXT, OEXT].filter(Boolean);
+  const SCREENS = {
+    home, cart: EXT ? EXT.screen : cart,
+    orders: OEXT ? OEXT.screen : orders, profile: OEXT ? () => OEXT.profile(profile) : profile,
+  };
 
   const app = document.getElementById("app");
   let scrollTop = 0;
@@ -757,24 +766,24 @@
     scrollTop = keepScroll && sc ? sc.scrollTop : 0;
     const n = cartCount();
     app.innerHTML = `
-      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}${EXT ? EXT.overlay() : ""}
-      <nav class="tabs" ${EXT && EXT.noTabs() ? "hidden" : ""}>${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
+      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}${EXTS.map((x) => x.overlay()).join("")}
+      <nav class="tabs" ${EXTS.some((x) => x.noTabs()) ? "hidden" : ""}>${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
     app.querySelector(".scroll").scrollTop = scrollTop;
     const on = app.querySelector(".pcats .on");
     if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
-    if (EXT) EXT.after();
+    EXTS.forEach((x) => x.after && x.after());
     const input = app.querySelector("[data-input]");
     if (input && focusSearch) { focusSearch = false; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     save();
   };
 
-  if (EXT) EXT.bind(app);
+  EXTS.forEach((x) => x.bind(app));
   app.addEventListener("click", (e) => {
     const t = e.target.closest("[data-tab],[data-add],[data-sub],[data-slot],[data-pay],[data-of],[data-clear]" +
       (PLP ? ",[data-cat],[data-sec],[data-search],[data-back],[data-sub-cat],[data-sheet],[data-sheet-close],[data-sort],[data-q],[data-clear-recent]" : ""));
     if (!t) return;
     const d = t.dataset;
-    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; if (EXT) EXT.onTab(); return render(false); }
+    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; EXTS.forEach((x) => x.onTab && x.onTab(d.tab)); return render(false); }
     if (PLP && !d.add && !d.sub) {
       const top = view();
       if (d.cat) {

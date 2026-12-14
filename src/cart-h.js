@@ -405,6 +405,7 @@ window.MARKET_CART = (api) => {
     open("slot", from);
   };
   const success = () => {
+    if (api.placed) api.placed(lines(), apiMethod());
     CT.loading = false; CT.success = true; CT.sheet = null;
     S.cart = {}; CT.gone = []; CT.note = ""; CT.recipient = null; CT.unitDoor = false; CT.coupon = null; CT.couponIn = "";
     CT.method = null; CT.wallet = false; CT.slot = null; CT.page = "cart";
@@ -578,7 +579,7 @@ window.MARKET_CART = (api) => {
     screen: () => (CT.page === "checkout" && lines().length ? checkoutPage() : (CT.page = "cart", cartPage())),
     overlay,
     noTabs: () => S.tab === "cart" && CT.page === "checkout" && lines().length > 0,
-    onTab: () => { CT.page = "cart"; CT.sheet = null; },
+    onTab: () => { CT.page = "cart"; CT.sheet = null; CT.success = false; },
     bind: (root) => {
       root.addEventListener("click", onClick, true);
       root.addEventListener("input", onInput);
