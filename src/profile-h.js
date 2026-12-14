@@ -191,13 +191,6 @@ window.MARKET_PROFILE = (api) => {
     ${w.st === "PAID" && w.receipt ? `<div class="wrc"><span>رسید واریز</span><button class="wrc-t" aria-label="مشاهده رسید"><i></i><i></i><i></i></button></div>` : ""}
     ${w.st === "PAYMENT_IN_PROGRESS" ? `<p class="onote"><b>واریز در جریان است</b>مبلغ از کیف پول شما کسر شده و واریز بانکی در جریان است. پس از تکمیل انتقال، وضعیت به‌روز می‌شود.</p>` : ""}
     ${w.st === "REJECTED" && w.reason ? `<p class="orej"><b>دلیل رد درخواست</b>${w.reason}</p>` : ""}`;
-  const cardPreview = () => {
-    const c = PS.wd.card.padEnd(16, "•");
-    return `<div class="wcard" aria-hidden="true">
-      <span class="wcard-n" data-wcard>${pd(c.replace(/(.{4})/g, "$1 ").trim())}</span>
-      <span class="wcard-h" data-wholder>${PS.wd.holder || "نام صاحب کارت"}</span>
-    </div>`;
-  };
   const wdOk = () => {
     const w = PS.wd, a = +w.amount;
     return a > 0 && a <= PS.balance && w.card.length === 16 && w.holder.trim() && w.iban.length === 24;
@@ -213,7 +206,6 @@ window.MARKET_PROFILE = (api) => {
       </section>` : `
       <section class="ccard wform">
         <div class="wbal"><span>موجودی قابل برداشت</span><b>${tm(PS.balance)}</b></div>
-        ${cardPreview()}
         <label class="clbl">شماره کارت<input class="cfield ltr" data-pi="card" inputmode="numeric" value="${pd(w.card.replace(/(.{4})/g, "$1 ").trim())}" placeholder="6037 1234 5678 9012"></label>
         <label class="clbl">شماره شبا<span class="wiban"><b>IR</b><input class="cfield ltr" data-pi="iban" inputmode="numeric" value="${pd(w.iban)}" placeholder="120170000000123456789012"></span></label>
         <div class="wtwo">
@@ -390,9 +382,6 @@ window.MARKET_PROFILE = (api) => {
     const e1 = root.querySelector('[data-err="ef"]'), e2 = root.querySelector('[data-err="el"]');
     if (e1) e1.textContent = PS.ef.trim() ? "" : " نام خود را وارد کنید";
     if (e2) e2.textContent = PS.el.trim() ? "" : " نام خانوادگی خود را وارد کنید";
-    const wc = root.querySelector("[data-wcard]"), wh = root.querySelector("[data-wholder]");
-    if (wc) wc.textContent = pd(PS.wd.card.padEnd(16, "•").replace(/(.{4})/g, "$1 ").trim());
-    if (wh) wh.textContent = PS.wd.holder || "نام صاحب کارت";
     const we = root.querySelector("[data-werr]");
     if (we) {
       const live = +PS.wd.amount > PS.balance ? "مبلغ بیشتر از موجودی قابل برداشت است." : "";
