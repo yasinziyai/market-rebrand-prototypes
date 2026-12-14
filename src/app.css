@@ -447,3 +447,17 @@ img { display: block; }
 /* reorder: same white counter as the product cards */
 .vH .ro-add { width: 28px; height: 28px; border: 0; border-radius: 10px; background: #fff; color: var(--b600); box-shadow: 0 4px 14px -4px rgba(20, 33, 58, .2); }
 .vH .ro-add.on { background: #fff; color: var(--b600); }
+/* section icon: hidden by default, H shows it instead of the bar */
+.sic { display: none; }
+
+/* H: a solid logo-blue tile with a white line icon and one lime stroke
+   leads each title, in place of the bar. Rows snap with the gutter kept,
+   so the first card lines up with the title instead of the screen edge. */
+.vH .sec-h h3::before { content: none; }
+.vH .sec-h h3 { gap: 10px; }
+.vH .sic { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 10px; color: #fff;
+  background: linear-gradient(145deg, var(--b500), var(--b700)); box-shadow: 0 6px 12px -6px rgba(47, 109, 179, .7); }
+.vH .sic .a { stroke: var(--l300); }
+.vH .sec-h { min-height: 30px; }
+.vH .hs { scroll-padding-inline: 16px; }
+.vH .spc .hs, .vH .deal .hs { scroll-padding-inline: 14px; }

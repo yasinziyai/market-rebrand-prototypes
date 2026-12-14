@@ -47,6 +47,15 @@
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
     sort: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
     trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    sack: '<path d="M9 3h6l-1.5 3h-3z"/><path d="M10.5 6C6 8 4 12 4 15.5 4 19 6.5 21 12 21s8-2 8-5.5C20 12 18 8 13.5 6z"/><path class="a" d="M12 11v6M9.8 12.8 12 14.5l2.2-1.7"/>',
+    milk: '<path d="M8 3h8v3l2 3v12H6V9l2-3z"/><path d="M6 9h12"/><path class="a" d="M12 12.5c1.4 1.6 2 2.6 2 3.4a2 2 0 0 1-4 0c0-.8.6-1.8 2-3.4z"/>',
+    pill: '<rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path class="a" d="m9.5 9.5 5 5"/>',
+    tag: '<path d="M3 12V4h8l10 10-7 7z"/><circle class="a" cx="7.5" cy="7.5" r="1.5"/>',
+    drink: '<path d="M6 8h12l-1.5 13h-9z"/><path class="a" d="M13 8l2-5h3M7 13h10"/>',
+    candy: '<circle cx="12" cy="12" r="4.5"/><path d="M7.6 11 3.5 8.5v7L7.6 13M16.4 11l4.1-2.5v7L16.4 13"/><path class="a" d="M10.5 10.2 13.5 13.8"/>',
+    coffee: '<path d="M4 10h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path class="a" d="M8 3.5v3M12 3.5v3"/>',
+    cutlery: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3"/><path class="a" d="M17 21V3c-2.5 1.5-3.5 4-3.5 7.5H17"/>',
+    spark: '<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path class="a" d="M19 16v4M17 18h4"/>',
     receipt: '<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>',
   };
   const ic = (n, s = 20, w = 1.9) =>
@@ -131,8 +140,14 @@
       <b class="mp">${fa(x.p)}<small>تومان</small></b>
     </div>`;
 
+  const SEC_IC = {
+    "پایه و اساس": "sack", "لبنیات با کیفیت": "milk", "مکمل های غذا": "pill", "کالاهای پر تخفیف": "tag",
+    "نوشیدنی های گوارا": "drink", "کافه تنقلات": "candy", "خوشمزه های کوچک": "candy", "شروع شیرین روز": "coffee",
+    "یکبار مصرف": "cutlery", "دوباره بخر": "repeat", "چیزی جا نمونده؟": "cart",
+  };
+  const sic = (t) => `<span class="sic">${ic(SEC_IC[t] || "spark", 17, 2)}</span>`;
   const secH = (t, more = "مشاهده همه") =>
-    `<div class="sec-h"><h3>${leaf()}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
+    `<div class="sec-h"><h3>${leaf()}${sic(t)}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 
   const search = () => `
     <div class="search" data-search>
@@ -670,7 +685,7 @@
       </header>`
       : `
       <header class="phdr">
-        <div class="ptop">${back()}<h1 class="bar">${g.title}</h1>${findBtn()}</div>
+        <div class="ptop">${back()}<h1>${sic(g.title)}${g.title}</h1>${findBtn()}</div>
       </header>`;
     return `${head}${toolbar(list.length)}${grid(list)}`;
   };
