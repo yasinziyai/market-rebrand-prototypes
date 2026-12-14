@@ -8,7 +8,7 @@ Open `index.html` to see all prototypes side by side and clickable. On GitHub Pa
 
 | File | Direction |
 | --- | --- |
-| `dist/H-tidy.html` | **H (latest).** G on one 16px gutter and one section rhythm; titles line up with the first card. The leaf before titles is replaced by a short blue-to-lime bar. Card rows have fixed heights so they line up. |
+| `dist/H-tidy.html` | **H (latest).** G on one 16px gutter and one section rhythm; titles line up with the first card. The leaf before titles is replaced by a short blue-to-lime bar. Card rows have fixed heights so they line up. H also has the PLP screens: tap a category, the search bar, or a section's "see all". |
 | `dist/G-sections.html` | **G.** D's sections as they are (yellow deal with timer, panel-colour bands for specials, white 3×2 grid, Hami card banner), round category bubbles with a lime ring, a high-contrast blue add button. The quick chips under the search are removed. |
 | `dist/F-current-categories.html` | **F.** E with the app's current category row: 60px squircles with a soft halo from the panel colour, copied from `MarketCategorySquircle`. |
 | `dist/E-quiet.html` | **E — Quiet.** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
@@ -16,6 +16,7 @@ Open `index.html` to see all prototypes side by side and clickable. On GitHub Pa
 | `dist/A-sky.html`, `dist/B-fresh.html`, `dist/C-deals.html` | The first three directions: A Sky, B Fresh and C Deals. |
 
 Query params:
+- `?view=cat:10`, `?view=search:پنیر` or `?view=sec:پایه و اساس` opens a PLP in H directly.
 - `?tab=home|cart|orders|profile` opens a given tab.
 - `?empty` starts with an empty cart.
 - `?still` turns off the slider autoplay.
@@ -39,6 +40,7 @@ Query params:
 - `src/app.css` holds the base styles and A–D.
 - `src/e-quiet.css` holds the styles for E.
 - `src/f-cats.css` holds the category row for F.
+- `src/plp.css` holds the PLP screens in H: category, search and section lists.
 - `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
 - `assets/` holds the fonts and the Hami card image, copied from the app.
 

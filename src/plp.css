@@ -1,0 +1,99 @@
+/* =========================================================
+   PLP — category, search and a home section's "see all", in H's
+   language: white header with a soft bottom edge, the same 16px
+   gutter, white counter, two-tone bar for titles. Special packages
+   and the deal keep their own colour as the header.
+   ========================================================= */
+.plp { min-height: 100%; }
+
+/* header */
+.phdr { position: sticky; top: 0; z-index: 5; padding: 52px 16px 14px; background: #fff; border-radius: 0 0 24px 24px; box-shadow: 0 10px 30px -24px rgba(20, 45, 90, .4); }
+.ptop { display: flex; align-items: center; gap: 10px; }
+.ptop h1 { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: var(--ink); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptop h1.bar::before { content: ""; flex-shrink: 0; width: 4px; height: 16px; border-radius: 4px; background: linear-gradient(180deg, var(--l500), var(--b600)); }
+.pback { flex-shrink: 0; width: 44px; height: 44px; border-radius: 15px; background: var(--bg); color: var(--ink); display: grid; place-items: center; }
+.pback.glass { background: rgba(255, 255, 255, .22); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+
+/* search field */
+.pfield { flex: 1; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 12px; border-radius: 15px; background: var(--bg); color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--b300); }
+.pfield input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.pfield input::placeholder { color: var(--muted); font-weight: 500; }
+.pfield button { width: 24px; height: 24px; border-radius: 12px; background: #fff; color: var(--ink2); display: grid; place-items: center; box-shadow: 0 0 0 1px var(--line); }
+
+/* category row: the selected tile gets a blue name and the two-tone bar */
+.pcats { margin-top: 18px; }
+.pcats .fcur-t { position: relative; }
+.pcats .fcur-t.on .fcur-n { color: var(--b600); font-weight: 800; }
+.pcats .fcur-t.on::after { content: ""; position: absolute; bottom: -8px; width: 18px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--l500), var(--b600)); }
+.pcats .fcur-t:not(.on) .fcur-sq { opacity: .92; }
+
+/* subcategory pills */
+.psubs { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; margin-top: 18px; scrollbar-width: none; }
+.psubs::-webkit-scrollbar { display: none; }
+.psub { flex-shrink: 0; height: 36px; padding: 0 14px; border-radius: 12px; background: #fff; color: var(--ink2); font-size: 12.5px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
+.psub.on { background: var(--b600); color: #fff; box-shadow: none; }
+
+/* count + sort */
+.ptool { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin: 18px 0 12px; }
+.ptool > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.psort { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px 0 12px; border-radius: 11px; background: #fff; color: var(--ink2); font-size: 12px; font-weight: 700; box-shadow: inset 0 0 0 1px var(--line); }
+.psort.on { background: var(--b50); color: var(--b600); box-shadow: none; }
+
+/* 2-column grid */
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 0 16px; }
+.pgrid .pc { flex: none; min-width: 0; }
+.pend { display: flex; align-items: center; justify-content: center; gap: 4px; margin: 22px 0 6px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.pend svg { color: var(--l600); }
+
+/* special package header: the panel colour, like its band on home */
+.phero { position: relative; overflow: hidden; padding: 52px 16px 22px; border-radius: 0 0 28px 28px; color: #fff; min-height: 220px;
+  background: radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--c) 70%, #fff) 0%, transparent 55%),
+              linear-gradient(160deg, var(--c) 0%, color-mix(in srgb, var(--c) 72%, #000) 100%); }
+.phero .spc-orb { left: -50px; bottom: -90px; }
+.phero h1 { position: relative; margin-top: 22px; max-width: 58%; font-size: 26px; line-height: 1.35; font-weight: 400; text-shadow: 0 2px 10px rgba(0, 0, 0, .15); }
+.phero small { position: relative; display: block; margin-top: 6px; font-size: 12px; font-weight: 600; opacity: .85; }
+.phero img { position: absolute; left: 14px; bottom: 14px; width: 140px; height: 120px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0, 0, 0, .25)); }
+
+/* deal header: the yellow of "today's offer" with the live timer */
+.phero.deal-h { background: linear-gradient(150deg, #FFD455 0%, var(--sun) 50%, #FFB41F 100%); color: var(--b600); }
+.phero.deal-h::before { content: ""; position: absolute; width: 240px; height: 240px; border-radius: 50%; left: -90px; top: -120px; background: rgba(255, 255, 255, .25); }
+.phero.deal-h .pback.glass { background: rgba(255, 255, 255, .55); color: var(--b600); box-shadow: none; }
+.phero.deal-h .deal-k { position: relative; display: inline-flex; margin-top: 20px; }
+.phero.deal-h h1 { margin-top: 8px; font-size: 30px; text-shadow: none; max-width: none; }
+.phero.deal-h .timer { position: absolute; left: 16px; bottom: 22px; }
+
+/* search: section heads and chips */
+.psh { display: flex; align-items: center; justify-content: space-between; padding: 0 16px; margin: 24px 0 12px; }
+.psh b { font-size: 14px; font-weight: 800; color: var(--ink); }
+.psh button { font-size: 12px; font-weight: 700; color: var(--b600); }
+.pchips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px; }
+.pchip { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 12px; background: #fff; color: var(--ink2); font-size: 12.5px; font-weight: 600; box-shadow: inset 0 0 0 1px var(--line); }
+.pchip svg { color: var(--muted); }
+.psh + .fcur.pcats { margin-top: 0; }
+
+/* search: related categories, softly tinted by their panel colour */
+.prel { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scrollbar-width: none; }
+.prel::-webkit-scrollbar { display: none; }
+.prel-c { flex-shrink: 0; display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 14px; border-radius: 14px; font-size: 12.5px; font-weight: 700; color: var(--ink);
+  background: color-mix(in srgb, var(--c) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 24%, #fff); }
+.prel-c img { width: 34px; height: 34px; object-fit: contain; }
+
+/* search: nothing found */
+.pnone { padding: 56px 0 0; text-align: center; }
+.pnone-ic { width: 76px; height: 76px; margin: 0 auto; border-radius: 26px; background: var(--b50); color: var(--b600); display: grid; place-items: center; }
+.pnone h4 { margin-top: 18px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.pnone p { margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.pnone .pchips { justify-content: center; margin-top: 20px; }
+
+/* sort sheet */
+.pscrim { position: absolute; inset: 0; z-index: 30; background: rgba(16, 24, 40, .4); animation: pfade .2s ease-out; }
+.psheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; padding: 10px 20px 34px; border-radius: 26px 26px 0 0; background: #fff; animation: pup .26s cubic-bezier(.2, .8, .2, 1); }
+.pgrab { display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--line); }
+.psheet h4 { margin: 16px 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.popt { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 52px; font-size: 13.5px; font-weight: 600; color: var(--ink2); border-bottom: 1px solid var(--line); }
+.popt:last-child { border-bottom: 0; }
+.popt.on { color: var(--b600); font-weight: 800; }
+.popt.on .radio { border-color: var(--b600); }
+.popt.on .radio::after { content: ""; width: 10px; height: 10px; border-radius: 5px; background: var(--b600); }
+@keyframes pfade { from { opacity: 0; } }
+@keyframes pup { from { transform: translateY(100%); } }

@@ -677,6 +677,11 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6"/>',
     grid: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
     bolt: '<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+    back: '<path d="m9 6 6 6-6 6"/>',
+    check: '<path d="m5 12 4.5 4.5L19 7"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    sort: '<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
+    trend: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
     receipt: '<path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4"/>',
   };
   const ic = (n, s = 20, w = 1.9) =>
@@ -697,6 +702,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   const byId = (id) => P.find((x) => x.id === id);
   const off = (x) => x.off || (x.o ? Math.round((1 - x.p / x.o) * 100) : 0);
   const pimg = (x) => (x.img ? `<img src="${x.img}" loading="lazy" alt="">` : "");
+  const isPkg = (t) => D.packages.some((g) => g.title === t);
   const pkg = (t) => D.packages.find((g) => g.title === t) || D.packages[0];
   const ids = (t, ...n) => n.map((i) => pkg(t).items[i % pkg(t).items.length].id);
   const sumOf = (list) => list.reduce((a, id) => a + byId(id).p, 0);
@@ -761,10 +767,10 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     </div>`;
 
   const secH = (t, more = "مشاهده همه") =>
-    `<div class="sec-h"><h3>${leaf()}${MOR(t)}</h3>${more ? `<a>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
+    `<div class="sec-h"><h3>${leaf()}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 
   const search = () => `
-    <div class="search">
+    <div class="search" data-search>
       ${ic("search", 20, 2.2)}
       <span class="ph">جستجو در <b data-ph>«شیر»</b></span>
       <span class="scan">${ic("scan", 18, 2)}</span>
@@ -817,7 +823,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
       <div class="gbox">
         ${secH(g.title, "")}
         <div class="g3">${g.items.slice(0, 6).map(mini).join("")}</div>
-        <button class="gmore">مشاهده هر ${fa(g.items.length)} کالا ${ic("chev", 14, 2.4)}</button>
+        <button class="gmore" data-sec="${g.title}">مشاهده هر ${fa(g.items.length)} کالا ${ic("chev", 14, 2.4)}</button>
       </div>
     </section>`;
 
@@ -826,7 +832,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     <section class="spc" style="--c:${g.bg || "#2F6DB3"}">
       <i class="spc-orb"></i><i class="spc-orb b"></i>
       <div class="hs">
-        <div class="spc-intro">
+        <div class="spc-intro" data-sec="${g.title}">
           <h3>${MOR(g.title)}</h3>
           ${g.titleImg ? `<img src="${g.titleImg}" alt="">` : ""}
           <span class="spc-more">مشاهده همه ${ic("chev", 14, 2.4)}</span>
@@ -842,7 +848,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
           <span class="deal-k">${ic("bolt", 15, 2.2)} فقط امروز</span>
           <h3>${MOR("پیشنهادِ<br>امروز")}</h3>
           <div class="timer" data-timer><b>۰۰</b>:<b>۰۰</b>:<b>۰۰</b></div>
-          <span class="deal-more">همه پیشنهادها ${ic("chev", 14, 2.4)}</span>
+          <span class="deal-more" data-sec="${g.title}">همه پیشنهادها ${ic("chev", 14, 2.4)}</span>
         </div>
         ${g.items.map(pcard).join("")}
       </div>
@@ -1055,7 +1061,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   };
   const catsF = () => `
     <div class="fcur">${D.categories.map((c) => `
-      <div class="fcur-t"><span class="fcur-sq" style="clip-path:path('${squircle}');background:${halo(c.color || "#7ED882")}"><img src="${c.img}" loading="lazy" alt=""></span><span class="fcur-n">${c.name}</span></div>`).join("")}</div>`;
+      <div class="fcur-t" data-cat="${c.id}"><span class="fcur-sq" style="clip-path:path('${squircle}');background:${halo(c.color || "#7ED882")}"><img src="${c.img}" loading="lazy" alt=""></span><span class="fcur-n">${c.name}</span></div>`).join("")}</div>`;
 
   const homeE = (cats = catsE) => {
     const hot = pkg("کالاهای پر تخفیف");
@@ -1215,6 +1221,145 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     </div>
     <div class="ver">مادر مارکت · نسخه ۳.۰</div>`;
 
+  // ---------- PLP: category, search, and a home section's "see all" ----------
+  // Only pages with the "plp" body class navigate; the views stack lives in
+  // memory so a reload always lands on the home tab.
+  const PLP = document.body.classList.contains("plp");
+  const VIEWS = [];
+  const view = () => VIEWS[VIEWS.length - 1];
+  let SORT = null, sheet = false, focusSearch = false;
+  const SORTS = [["discount", "بیشترین تخفیف"], ["asc", "ارزان‌ترین"], ["desc", "گران‌ترین"]];
+  const sorted = (list) => {
+    if (SORT === "discount") return [...list].sort((a, b) => off(b) - off(a));
+    if (SORT === "asc") return [...list].sort((a, b) => a.p - b.p);
+    if (SORT === "desc") return [...list].sort((a, b) => b.p - a.p);
+    return list;
+  };
+
+  // Categories have no products in the snapshot, so each one borrows the
+  // panel packages that match it. Subcategories are mock and filter by name.
+  const CAT_PKGS = {
+    12: ["پایه و اساس"], 6: ["پروتئین تازه"], 7: ["شروع شیرین روز"], 4: ["میوه و سبزی"],
+    17: ["کافه تنقلات", "خوشمزه های کوچک"], 10: ["لبنیات با کیفیت"], 2: ["نوشیدنی های گوارا"],
+    1: ["یکبار مصرف"], 141: ["خانه درخشان"], 13: ["خانه سلامت"], 135: ["یلدا نزدیکه"],
+  };
+  const SUBS = {
+    12: ["برنج", "روغن", "رب", "حبوبات", "قند و شکر"], 10: ["شیر", "ماست", "پنیر", "دوغ", "خامه"],
+    6: ["مرغ", "گوشت", "ماهی", "تخم مرغ"], 4: ["میوه", "سبزی", "صیفی"], 17: ["تافی", "ویفر", "شکلات", "چیپس"],
+    2: ["آب معدنی", "نوشابه", "آبمیوه", "دلستر"], 7: ["مربا", "عسل", "کره", "حلوا"],
+  };
+  const catOf = (id) => D.categories.find((c) => c.id === +id) || D.categories[0];
+  const catItems = (id) => {
+    const titles = CAT_PKGS[id] || ["کالاهای پر تخفیف", "مکمل های غذا"];
+    return titles.flatMap((t) => pkg(t).items);
+  };
+  const subItems = (list, sub, i) => {
+    const hit = list.filter((x) => x.n.includes(sub));
+    return hit.length ? hit : list.filter((_, k) => k % 3 === i % 3);
+  };
+
+  const HOT = ["شیر", "برنج", "روغن", "تخمه", "پنیر", "انار", "ماست", "چای"];
+  let RECENT = ["پنیر پیتزا", "روغن زیتون", "تافی"];
+
+  const grid = (list) => list.length
+    ? `<div class="pgrid">${list.map(pcard).join("")}</div><div class="pend">${ic("check", 15, 2.4)} همه کالاها رو دیدی</div>`
+    : "";
+  const toolbar = (n) => `
+    <div class="ptool">
+      <span>${fa(n)} کالا</span>
+      <button class="psort ${SORT ? "on" : ""}" data-sheet>${ic("sort", 16, 2)}${SORT ? SORTS.find(([k]) => k === SORT)[1] : "مرتب‌سازی"}${ic("down", 14, 2.4)}</button>
+    </div>`;
+  const back = (cls = "") => `<button class="pback ${cls}" data-back aria-label="بازگشت">${ic("back", 20, 2.2)}</button>`;
+  const findBtn = (cls = "") => `<button class="pback ${cls}" data-search aria-label="جستجو">${ic("search", 19, 2.2)}</button>`;
+
+  const catPage = (v) => {
+    const c = catOf(v.id), subs = SUBS[c.id] || [];
+    const all = catItems(c.id), list = sorted(v.sub == null ? all : subItems(all, subs[v.sub], v.sub));
+    return `
+      <header class="phdr">
+        <div class="ptop">${back()}<h1>${c.name}</h1>${findBtn()}</div>
+      </header>
+      <div class="fcur pcats">${D.categories.map((k) => `
+        <div class="fcur-t ${k.id === c.id ? "on" : ""}" data-cat="${k.id}" data-swap><span class="fcur-sq" style="clip-path:path('${squircle}');background:${halo(k.color || "#7ED882")}"><img src="${k.img}" loading="lazy" alt=""></span><span class="fcur-n">${k.name}</span></div>`).join("")}</div>
+      ${subs.length ? `<div class="psubs">${["همه", ...subs].map((t, i) => `<button class="psub ${(v.sub == null ? 0 : v.sub + 1) === i ? "on" : ""}" data-sub-cat="${i - 1}">${t}</button>`).join("")}</div>` : ""}
+      ${toolbar(list.length)}
+      ${grid(list)}`;
+  };
+
+  const secPage = (v) => {
+    const g = pkg(v.title), list = sorted(g.items);
+    const deal = g.title === "کالاهای پر تخفیف";
+    const head = deal ? `
+      <header class="phero deal-h">
+        <div class="ptop">${back("glass")}<span class="grow"></span>${findBtn("glass")}</div>
+        <span class="deal-k">${ic("bolt", 15, 2.2)} فقط امروز</span>
+        <h1>${MOR("پیشنهادِ امروز")}</h1>
+        <div class="timer" data-timer><b>۰۰</b>:<b>۰۰</b>:<b>۰۰</b></div>
+      </header>`
+      : g.bg ? `
+      <header class="phero" style="--c:${g.bg}">
+        <i class="spc-orb"></i>
+        <div class="ptop">${back("glass")}<span class="grow"></span>${findBtn("glass")}</div>
+        <h1>${MOR(g.title)}</h1>
+        ${g.titleImg ? `<img src="${g.titleImg}" alt="">` : ""}
+      </header>`
+      : `
+      <header class="phdr">
+        <div class="ptop">${back()}<h1 class="bar">${g.title}</h1>${findBtn()}</div>
+      </header>`;
+    return `${head}${toolbar(list.length)}${grid(list)}`;
+  };
+
+  const chips = (list, icon) => `<div class="pchips">${list.map((t) => `<button class="pchip" data-q="${t}">${ic(icon, 15, 2)}${t}</button>`).join("")}</div>`;
+  const results = (q) => {
+    const t = q.trim();
+    if (!t) return `
+      ${RECENT.length ? `<div class="psh"><b>جستجوهای اخیر</b><button data-clear-recent>پاک کردن</button></div>${chips(RECENT, "clock")}` : ""}
+      <div class="psh"><b>جستجوهای پرطرفدار</b></div>${chips(HOT, "trend")}
+      <div class="psh"><b>دسته‌بندی‌ها</b></div>
+      <div class="fcur pcats">${D.categories.map((k) => `
+        <div class="fcur-t" data-cat="${k.id}"><span class="fcur-sq" style="clip-path:path('${squircle}');background:${halo(k.color || "#7ED882")}"><img src="${k.img}" loading="lazy" alt=""></span><span class="fcur-n">${k.name}</span></div>`).join("")}</div>`;
+    const list = sorted(P.filter((x) => x.n.includes(t)));
+    const cats = D.categories.filter((c) => c.name.includes(t) || catItems(c.id).some((x) => x.n.includes(t))).slice(0, 6);
+    if (!list.length && !cats.length) return `
+      <div class="pnone">
+        <span class="pnone-ic">${ic("search", 30, 2)}</span>
+        <h4>برای «${t}» چیزی پیدا نکردیم</h4>
+        <p>املای کلمه رو چک کن یا یکی از این‌ها رو امتحان کن</p>
+        ${chips(HOT.slice(0, 5), "trend")}
+      </div>`;
+    return `
+      ${cats.length ? `<div class="psh"><b>در دسته‌بندی‌ها</b></div><div class="prel">${cats.map((c) => `<button class="prel-c" data-cat="${c.id}" style="--c:${c.color || "#B9C2D0"}"><img src="${c.img}" alt="">${c.name}</button>`).join("")}</div>` : ""}
+      ${toolbar(list.length)}
+      ${grid(list)}`;
+  };
+  const searchPage = (v) => `
+    <header class="phdr">
+      <div class="ptop">${back()}
+        <label class="pfield">${ic("search", 19, 2.2)}<input data-input value="${v.q}" placeholder="جستجو در مادر مارکت" enterkeyhint="search">${v.q ? `<button data-q="">${ic("x", 14, 2.6)}</button>` : ""}</label>
+      </div>
+    </header>
+    <div id="sr">${results(v.q)}</div>`;
+
+  const plp = () => {
+    const v = view();
+    return `<div class="plp fade">${v.t === "cat" ? catPage(v) : v.t === "sec" ? secPage(v) : searchPage(v)}</div>`;
+  };
+  const sortSheet = () => !sheet ? "" : `
+    <div class="pscrim" data-sheet-close></div>
+    <div class="psheet">
+      <i class="pgrab"></i>
+      <h4>مرتب‌سازی بر اساس</h4>
+      ${[[null, "پیشنهاد مادر"], ...SORTS].map(([k, t]) => `<button class="popt ${SORT === k ? "on" : ""}" data-sort="${k || ""}">${t}<span class="radio"></span></button>`).join("")}
+    </div>`;
+
+  // ?view=cat:10 | search:شیر | sec:پایه و اساس opens a PLP directly.
+  if (PLP && qs.get("view")) {
+    const [t, ...rest] = qs.get("view").split(":"), a = rest.join(":");
+    S.tab = "home";
+    VIEWS.push(t === "cat" ? { t, id: +a, sub: null } : t === "sec" ? { t, title: a } : { t: "search", q: a });
+  }
+
   const TABS = [["home", "home", "خانه"], ["cart", "cart", "سبدخرید"], ["orders", "orders", "سفارشات"], ["profile", "user", "پروفایل"]];
   const SCREENS = { home, cart, orders, profile };
 
@@ -1225,17 +1370,45 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     scrollTop = keepScroll && sc ? sc.scrollTop : 0;
     const n = cartCount();
     app.innerHTML = `
-      <div class="scroll">${SCREENS[S.tab]()}</div>
+      <div class="scroll">${S.tab === "home" && VIEWS.length ? plp() : SCREENS[S.tab]()}</div>${sortSheet()}
       <nav class="tabs">${TABS.map(([k, i, t]) => `<div class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${ic(i, 22, S.tab === k ? 2.2 : 1.8)}<span class="l">${t}</span>${k === "cart" && n ? `<span class="cnt">${fa(n)}</span>` : ""}</div>`).join("")}</nav>`;
     app.querySelector(".scroll").scrollTop = scrollTop;
+    const on = app.querySelector(".pcats .on");
+    if (on) on.scrollIntoView({ inline: "center", block: "nearest" });
+    const input = app.querySelector("[data-input]");
+    if (input && focusSearch) { focusSearch = false; input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     save();
   };
 
   app.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-tab],[data-add],[data-sub],[data-slot],[data-pay],[data-of],[data-clear]");
+    const t = e.target.closest("[data-tab],[data-add],[data-sub],[data-slot],[data-pay],[data-of],[data-clear]" +
+      (PLP ? ",[data-cat],[data-sec],[data-search],[data-back],[data-sub-cat],[data-sheet],[data-sheet-close],[data-sort],[data-q],[data-clear-recent]" : ""));
     if (!t) return;
     const d = t.dataset;
-    if (d.tab) { S.tab = d.tab; return render(false); }
+    if (d.tab) { S.tab = d.tab; VIEWS.length = 0; return render(false); }
+    if (PLP && !d.add && !d.sub) {
+      const top = view();
+      if (d.cat) {
+        const v = { t: "cat", id: +d.cat, sub: null };
+        if (top && top.t === "cat" && "swap" in d) VIEWS[VIEWS.length - 1] = v; else VIEWS.push(v);
+        SORT = null;
+        return render("swap" in d);
+      }
+      if (d.sec) { VIEWS.push({ t: "sec", title: d.sec }); SORT = null; return render(false); }
+      if ("search" in d) { VIEWS.push({ t: "search", q: "" }); SORT = null; focusSearch = true; return render(false); }
+      if ("back" in d) { VIEWS.pop(); SORT = null; return render(false); }
+      if (d.subCat != null) { top.sub = +d.subCat < 0 ? null : +d.subCat; return render(true); }
+      if ("sheet" in d) { sheet = true; return render(true); }
+      if ("sheetClose" in d) { sheet = false; return render(true); }
+      if (d.sort != null) { SORT = d.sort || null; sheet = false; return render(true); }
+      if (d.q != null) {
+        top.q = d.q;
+        if (d.q) RECENT = [d.q, ...RECENT.filter((r) => r !== d.q)].slice(0, 5);
+        focusSearch = !d.q;
+        return render(false);
+      }
+      if ("clearRecent" in d) { RECENT = []; return render(true); }
+    }
     if (d.add) S.cart[d.add] = (S.cart[d.add] || 0) + 1;
     if (d.sub) { S.cart[d.sub]--; if (S.cart[d.sub] <= 0) delete S.cart[d.sub]; }
     if (d.slot) S.slot = +d.slot;
@@ -1243,6 +1416,17 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     if (d.of) S.of = d.of;
     if ("clear" in d) S.cart = {};
     render(true);
+  });
+  app.addEventListener("input", (e) => {
+    if (!e.target.matches("[data-input]")) return;
+    view().q = e.target.value;
+    app.querySelector("#sr").innerHTML = results(view().q);
+  });
+  app.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.target.matches("[data-input]") || !e.target.value.trim()) return;
+    const q = e.target.value.trim();
+    RECENT = [q, ...RECENT.filter((r) => r !== q)].slice(0, 5);
+    e.target.blur();
   });
   // Slider dots follow the scroll position.
   app.addEventListener("scroll", (e) => {
