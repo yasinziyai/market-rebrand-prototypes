@@ -415,3 +415,35 @@ img { display: block; }
 .vG .ctr button { border-radius: 9px; }
 .vG .mini .add { width: 30px; height: 30px; border-radius: 10px; }
 .vG .mini .ctr { height: 30px; border-radius: 10px; }
+
+/* =========================================================
+   H — G, tidied. Every block sits on the same 16px gutter and the
+   same 28px rhythm; section titles line up with the first card.
+   The leaf next to titles is replaced by a short two-tone bar
+   (logo blue fading into lime). Body is "vC vD vG vH".
+   ========================================================= */
+.vH .leaf { display: none; }
+.vH .sec-h { padding: 0 16px; margin-bottom: 14px; min-height: 26px; }
+.vH .sec-h h3 { gap: 8px; font-size: 17px; line-height: 1.4; }
+.vH .sec-h h3::before { content: ""; flex-shrink: 0; width: 4px; height: 16px; border-radius: 4px;
+  background: linear-gradient(180deg, var(--l500), var(--b600)); }
+.vH .sec-h a { font-size: 12px; font-weight: 700; }
+
+.vH .sec, .vH .spc, .vH .club { margin-top: 28px; }
+.vH .spc, .vH .deal, .vH .club { margin-left: 16px; margin-right: 16px; }
+.vH .gbox { margin: 0 16px; padding: 16px 0 14px; }
+.vH .gbox .sec-h { padding: 0 12px; }
+.vH .g3 { padding: 0 12px; gap: 16px 8px; }
+.vH .gmore { margin: 16px 12px 0; width: calc(100% - 24px); }
+.vH .spc .hs, .vH .deal .hs { padding: 0 14px 4px; }
+.vH .ostrip, .vH .slider { margin-top: 20px; }
+
+/* card: fixed rows so name, unit and price line up across a row */
+.vH .pc { flex-basis: 146px; padding: 6px 6px 12px; }
+.vH .pc .nm { margin: 10px 6px 0; height: 41px; }
+.vH .pc .meta { margin: 2px 6px 0; height: 18px; }
+.vH .pc .pr { margin: 4px 6px 0; min-height: 40px; }
+.vH .mini .nm { margin: 8px 2px 0; }
+/* reorder: same white counter as the product cards */
+.vH .ro-add { width: 28px; height: 28px; border: 0; border-radius: 10px; background: #fff; color: var(--b600); box-shadow: 0 4px 14px -4px rgba(20, 33, 58, .2); }
+.vH .ro-add.on { background: #fff; color: var(--b600); }

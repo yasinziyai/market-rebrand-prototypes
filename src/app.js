@@ -439,7 +439,7 @@
     }).join("")}`;
   };
 
-  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG };
+  const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG, vH: homeG };
   const home = () => HOMES[V]();
 
   // ---------- other tabs ----------
