@@ -472,6 +472,12 @@ img { display: block; }
 .vH .sic { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }
 .vH .sic svg { display: block; }
 .vH .sec-h h3 { gap: 8px; }
+/* H: the title mark is the logo's blue body with its lime screen. Morabba
+   draws high in its line box, so the title is nudged down to share one
+   optical centre with the mark and the "see all" link. */
+.vH .sic { width: 14px; height: 14px; border-radius: 5px; background: var(--l500); box-shadow: inset 0 0 0 3.5px var(--b600); }
+.vH .sec-h h3 { gap: 8px; }
+.vH .sec-h h3 .mor { position: relative; top: 3px; }
 
 </style>
 </head>
@@ -630,8 +636,9 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     "نوشیدنی های گوارا": "drink", "کافه تنقلات": "candy", "خوشمزه های کوچک": "candy", "شروع شیرین روز": "coffee",
     "یکبار مصرف": "cutlery", "دوباره بخر": "repeat", "چیزی جا نمونده؟": "cart",
   };
-  // One mark for every title: the logo itself, small.
-  const sic = () => `<span class="sic">${mark(17)}</span>`;
+  // One mark for every title, drawn in CSS: the logo's blue cart body with
+  // its lime screen, as a small rounded square.
+  const sic = () => `<span class="sic"></span>`;
   const secH = (t, more = "مشاهده همه") =>
     `<div class="sec-h"><h3>${leaf()}${sic(t)}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 

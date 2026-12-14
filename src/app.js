@@ -145,8 +145,9 @@
     "نوشیدنی های گوارا": "drink", "کافه تنقلات": "candy", "خوشمزه های کوچک": "candy", "شروع شیرین روز": "coffee",
     "یکبار مصرف": "cutlery", "دوباره بخر": "repeat", "چیزی جا نمونده؟": "cart",
   };
-  // One mark for every title: the logo itself, small.
-  const sic = () => `<span class="sic">${mark(17)}</span>`;
+  // One mark for every title, drawn in CSS: the logo's blue cart body with
+  // its lime screen, as a small rounded square.
+  const sic = () => `<span class="sic"></span>`;
   const secH = (t, more = "مشاهده همه") =>
     `<div class="sec-h"><h3>${leaf()}${sic(t)}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 
