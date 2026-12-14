@@ -44,7 +44,8 @@ Query params:
 - `src/f-cats.css` holds the category row for F.
 - `src/plp.css` holds the PLP screens in H: category, search and section lists.
 - `src/cart-h.js` and `src/cart-h.css` hold H's cart and checkout. The rules follow `app/market/(tabs)/cart/index.tsx` and `checkout.tsx`.
-- `src/profile-h, more-h.js` and `src/profile-h.css` hold H's profile. The rules follow `app/market/(tabs)/profile`.
+- `src/profile-h.js` and `src/profile-h.css` hold H's profile. The rules follow `app/market/(tabs)/profile`.
+- `src/more-h.js` and `src/more-h.css` hold H's product details, address picker, login page and the global states. The rules follow `components/product/PdpModal.tsx`, `components/SelectAddressModal.tsx`, `components/MarketAddressModal.tsx`, `app/market/auth` and `components/market`.
 - `src/orders-h.js` and `src/orders-h.css` hold H's orders, returns and feedback. The rules follow `components/orders`, `components/returns` and `app/market/(tabs)/orders`.
 - `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
 - `assets/` holds the fonts and the Hami card image, copied from the app.
