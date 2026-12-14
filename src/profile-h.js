@@ -98,13 +98,13 @@ window.MARKET_PROFILE = (api) => {
       <button class="pme-edit" data-p="user" aria-label="ویرایش">${ic("note", 18, 2)}</button>
     </header>
     <div class="fade">
-      <${PS.wdVisible ? "button" : "div"} class="pwallet" ${PS.wdVisible ? `data-p="wd" aria-label="کیف پول و برداشت"` : ""}>
-        <span class="pwallet-k">کیف پول</span>
-        <span class="pwallet-v"><small>موجودی :</small><b>${fa(PS.balance)}</b><small>تومان</small></span>
-        ${PS.wdVisible ? `<span class="pwallet-go">برداشت از کیف پول${ic("chev", 15, 2.4)}</span>` : ""}
-        <i class="pwallet-chip"></i>
-        <svg class="pwallet-mark" viewBox="262 338 455 560" aria-hidden="true"><path fill="currentColor" d="M267 343A121 121 0 0 1 388 465 121 121 0 0 1 267 343z"/><path fill="currentColor" d="M388 465h232c56 0 92 30 92 75v163a87 87 0 0 1-87 87H475a87 87 0 0 1-87-87z"/><circle fill="currentColor" cx="490" cy="850" r="40"/><circle fill="currentColor" cx="611" cy="850" r="40"/></svg>
-      </${PS.wdVisible ? "button" : "div"}>
+      <section class="pwallet">
+        <div class="pwallet-t">
+          <span class="pwallet-k">${ic("wallet", 18, 1.9)}کیف پول</span>
+          <span class="pwallet-v"><small>موجودی :</small><b>${fa(PS.balance)}</b><small>تومان</small></span>
+        </div>
+        ${PS.wdVisible ? `<button class="pwallet-go" data-p="wd">برداشت از کیف پول${ic("chev", 16, 2.4)}</button>` : ""}
+      </section>
       <nav class="pgroup">
         ${row("receipt", "تاریخچه تراکنش‌ها", "fin")}
         <button class="prow" data-o="returns">${ic("ret", 21, 1.8)}<span class="grow">مرجوعی‌های من</span>${ic("chev", 17, 2.2)}</button>
@@ -194,7 +194,6 @@ window.MARKET_PROFILE = (api) => {
   const cardPreview = () => {
     const c = PS.wd.card.padEnd(16, "•");
     return `<div class="wcard" aria-hidden="true">
-      <i class="wcard-chip"></i>
       <span class="wcard-n" data-wcard>${pd(c.replace(/(.{4})/g, "$1 ").trim())}</span>
       <span class="wcard-h" data-wholder>${PS.wd.holder || "نام صاحب کارت"}</span>
     </div>`;

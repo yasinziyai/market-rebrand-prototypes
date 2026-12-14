@@ -1,7 +1,6 @@
 /* =========================================================
    H — profile. No avatar bubble, no stat tiles, no icon boxes.
-   The name is the header; the wallet looks like a card you could
-   hold; addresses carry a slice of map; the store's hours and
+   The name is the header; the wallet is a plain line with its number; addresses carry a slice of map; the store's hours and
    numbers sit at the end like the footer of a paper receipt.
    ========================================================= */
 
@@ -13,18 +12,17 @@
 .pme-who .ltr { direction: ltr; margin-top: 2px; font-size: 13.5px; font-weight: 700; letter-spacing: .5px; color: var(--ink2); }
 .pme-edit { width: 44px; height: 44px; border-radius: 15px; background: var(--bg); color: var(--ink2); display: grid; place-items: center; }
 
-/* wallet as a card */
-.pwallet { position: relative; display: block; width: calc(100% - 32px); margin: 18px 16px 0; padding: 18px 18px 16px; aspect-ratio: 1.9; max-height: 190px; border-radius: 24px; overflow: hidden; text-align: right; color: #fff;
-  background: radial-gradient(90% 120% at 0% 100%, rgba(158, 198, 91, .5), transparent 55%), linear-gradient(140deg, var(--b500), var(--b700));
-  box-shadow: 0 18px 30px -18px rgba(47, 109, 179, .8); }
-.pwallet-k { display: block; font-size: 12.5px; font-weight: 800; color: var(--l300); }
-.pwallet-v { position: absolute; right: 18px; bottom: 46px; display: flex; align-items: baseline; gap: 6px; }
-.pwallet-v small { font-size: 12px; opacity: .8; }
-.pwallet-v b { font-size: 28px; font-weight: 900; letter-spacing: -.5px; }
-.pwallet-go { position: absolute; right: 18px; bottom: 16px; display: flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; opacity: .9; }
-.pwallet-chip { position: absolute; top: 18px; left: 20px; width: 38px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #E9D9A6, #C9B26B); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
-.pwallet-chip::after { content: ""; position: absolute; inset: 8px 0; border-top: 1px solid rgba(0, 0, 0, .18); border-bottom: 1px solid rgba(0, 0, 0, .18); }
-.pwallet-mark { position: absolute; left: -18px; bottom: -34px; width: 130px; color: rgba(255, 255, 255, .07); }
+/* wallet: one quiet white block, the number does the talking */
+.pwallet { margin: 18px 16px 0; padding: 16px 16px 0; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
+.pwallet-t { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 16px; }
+.pwallet-k { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+.pwallet-k svg { color: var(--b600); }
+.pwallet-v { display: flex; align-items: baseline; gap: 5px; }
+.pwallet-v small { font-size: 11px; color: var(--muted); }
+.pwallet-v b { font-size: 19px; font-weight: 900; color: var(--ink); }
+.pwallet-go { width: 100%; height: 48px; display: flex; align-items: center; justify-content: space-between; border-top: 1.5px dashed var(--line); font-size: 12.5px; font-weight: 800; color: var(--b600); }
+.pwallet-go svg { color: var(--b600); }
+.pwallet:not(:has(.pwallet-go)) { padding-bottom: 0; }
 
 /* rows: plain line icons, no boxes */
 .pgroup { margin: 16px 16px 0; padding: 0 16px; border-radius: 22px; background: #fff; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
@@ -104,11 +102,9 @@
 .wbal span { font-size: 12.5px; font-weight: 700; color: var(--l800); }
 .wbal b { font-size: 15px; font-weight: 900; color: var(--ink); }
 .wbal b small { font-size: 10px; font-weight: 500; color: var(--muted); margin-right: 3px; }
-.wcard { position: relative; height: 118px; margin: 14px 0 4px; padding: 16px 18px; border-radius: 18px; overflow: hidden; color: #fff;
-  background: radial-gradient(80% 120% at 100% 0%, rgba(255, 255, 255, .14), transparent 60%), linear-gradient(140deg, #2A3550, #141C2E); }
-.wcard-chip { position: absolute; top: 16px; right: 18px; width: 34px; height: 25px; border-radius: 6px; background: linear-gradient(135deg, #E9D9A6, #C9B26B); }
-.wcard-n { position: absolute; left: 18px; right: 18px; top: 52px; direction: ltr; text-align: center; font-size: 19px; font-weight: 800; letter-spacing: 2px; }
-.wcard-h { position: absolute; right: 18px; bottom: 14px; font-size: 12px; font-weight: 700; opacity: .8; }
+.wcard { position: relative; height: 96px; margin: 14px 0 4px; padding: 14px 16px; border-radius: 18px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--ink); }
+.wcard-n { position: absolute; left: 16px; right: 16px; top: 22px; direction: ltr; text-align: center; font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+.wcard-h { position: absolute; right: 16px; bottom: 12px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .wiban { display: flex; align-items: center; gap: 0; margin-top: 6px; }
 .wiban b { height: 52px; padding: 0 12px; display: grid; place-items: center; border-radius: 0 16px 16px 0; background: var(--line); color: var(--ink2); font-size: 14px; direction: ltr; }
 .wiban .cfield { margin: 0; border-radius: 16px 0 0 16px; }
