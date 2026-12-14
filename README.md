@@ -1,5 +1,7 @@
 # Madar Market rebrand — prototypes
 
+**Building it into the app? Start with [HANDOFF.md](HANDOFF.md). Prototype H is the reference.**
+
 Prototypes of the market's four main tabs (home, cart, orders, profile) in the new logo colours: blue `#2F6DB3` and lime `#9EC65B`. The catalogue is a snapshot of the live market API: slider, categories, and 15 packages.
 
 **For viewing or sharing, use the files in `dist/`.** Each one is a single self-contained `.html` file with fonts, styles, scripts and the Hami card image inlined. Product images still load from the market's storage. After editing the sources, rebuild with `python3 tools/bundle.py`.
