@@ -8,7 +8,7 @@ Open `index.html` to see all prototypes side by side and clickable. On GitHub Pa
 
 | File | Direction |
 | --- | --- |
-| `dist/H-tidy.html` | **H (latest).** G on one 16px gutter and one section rhythm; titles line up with the first card. The leaf before titles is replaced by one mark for every section: the logo's blue body with its lime screen, as a small rounded square, optically aligned with the title. Card rows have fixed heights so they line up. H also has the PLP screens (tap a category, the search bar, or a section's "see all") the cart and checkout, and orders (details, tracking, cancel, reorder, returns, feedback), with the same rules, steps and strings as the app. Tracking is the one addition: the app has no order timeline yet. |
+| `dist/H-tidy.html` | **H (latest).** G on one 16px gutter and one section rhythm; titles line up with the first card. The leaf before titles is replaced by one mark for every section: the logo's blue body with its lime screen, as a small rounded square, optically aligned with the title. Card rows have fixed heights so they line up. H also has the PLP screens (tap a category, the search bar, or a section's "see all") the cart and checkout, orders (details, tracking, cancel, reorder, returns, feedback) and the profile (edit info, transaction history, wallet withdrawals, notifications, addresses), with the same rules, steps and strings as the app. Tracking is the one addition: the app has no order timeline yet. |
 | `dist/G-sections.html` | **G.** D's sections as they are (yellow deal with timer, panel-colour bands for specials, white 3×2 grid, Hami card banner), round category bubbles with a lime ring, a high-contrast blue add button. The quick chips under the search are removed. |
 | `dist/F-current-categories.html` | **F.** E with the app's current category row: 60px squircles with a soft halo from the panel colour, copied from `MarketCategorySquircle`. |
 | `dist/E-quiet.html` | **E — Quiet.** B's header and neutral surfaces with hairlines. The logo colours only appear as thin accents: links, counter numbers, progress lines and the active tab. Backend colours (package bg, category colour) are used as soft tones. Sections alternate between a tinted band, an intro tile, a row, a grid and a 3-row list. |
@@ -43,6 +43,7 @@ Query params:
 - `src/f-cats.css` holds the category row for F.
 - `src/plp.css` holds the PLP screens in H: category, search and section lists.
 - `src/cart-h.js` and `src/cart-h.css` hold H's cart and checkout. The rules follow `app/market/(tabs)/cart/index.tsx` and `checkout.tsx`.
+- `src/profile-h.js` and `src/profile-h.css` hold H's profile. The rules follow `app/market/(tabs)/profile`.
 - `src/orders-h.js` and `src/orders-h.css` hold H's orders, returns and feedback. The rules follow `components/orders`, `components/returns` and `app/market/(tabs)/orders`.
 - `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
 - `assets/` holds the fonts and the Hami card image, copied from the app.
