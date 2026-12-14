@@ -468,6 +468,10 @@ img { display: block; }
 .vH .sec-h { min-height: 30px; }
 .vH .hs { scroll-padding-inline: 16px; }
 .vH .spc .hs, .vH .deal .hs { scroll-padding-inline: 14px; }
+/* H: every title is led by the same small logo mark, no tile */
+.vH .sic { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }
+.vH .sic svg { display: block; }
+.vH .sec-h h3 { gap: 8px; }
 
 </style>
 <style>
@@ -808,7 +812,8 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     "نوشیدنی های گوارا": "drink", "کافه تنقلات": "candy", "خوشمزه های کوچک": "candy", "شروع شیرین روز": "coffee",
     "یکبار مصرف": "cutlery", "دوباره بخر": "repeat", "چیزی جا نمونده؟": "cart",
   };
-  const sic = (t) => `<span class="sic">${ic(SEC_IC[t] || "spark", 17, 2)}</span>`;
+  // One mark for every title: the logo itself, small.
+  const sic = () => `<span class="sic">${mark(17)}</span>`;
   const secH = (t, more = "مشاهده همه") =>
     `<div class="sec-h"><h3>${leaf()}${sic(t)}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 

@@ -145,7 +145,8 @@
     "نوشیدنی های گوارا": "drink", "کافه تنقلات": "candy", "خوشمزه های کوچک": "candy", "شروع شیرین روز": "coffee",
     "یکبار مصرف": "cutlery", "دوباره بخر": "repeat", "چیزی جا نمونده؟": "cart",
   };
-  const sic = (t) => `<span class="sic">${ic(SEC_IC[t] || "spark", 17, 2)}</span>`;
+  // One mark for every title: the logo itself, small.
+  const sic = () => `<span class="sic">${mark(17)}</span>`;
   const secH = (t, more = "مشاهده همه") =>
     `<div class="sec-h"><h3>${leaf()}${sic(t)}${MOR(t)}</h3>${more ? `<a${isPkg(t) ? ` data-sec="${t}"` : ""}>${more}${ic("chev", 14, 2.4)}</a>` : ""}</div>`;
 

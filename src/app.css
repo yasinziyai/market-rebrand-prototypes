@@ -461,3 +461,7 @@ img { display: block; }
 .vH .sec-h { min-height: 30px; }
 .vH .hs { scroll-padding-inline: 16px; }
 .vH .spc .hs, .vH .deal .hs { scroll-padding-inline: 14px; }
+/* H: every title is led by the same small logo mark, no tile */
+.vH .sic { width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; }
+.vH .sic svg { display: block; }
+.vH .sec-h h3 { gap: 8px; }
