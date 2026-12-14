@@ -592,6 +592,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   S.cart = Object.fromEntries(Object.entries(S.cart).filter(([id]) => byId(+id)));
   if (qs.get("tab")) S.tab = qs.get("tab");
   if (qs.has("empty")) S.cart = {};
+  let LOADING = qs.has("loading"), ERR = qs.has("error");
   const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
   const cartCount = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
@@ -619,7 +620,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   };
 
   const pcard = (x) => `
-    <div class="pc">
+    <div class="pc" data-pdp="${x.id}">
       <div class="img">${pimg(x)}${x.off ? `<span class="off">${fa(x.off)}٪</span>` : ""}${counter(x)}</div>
       <div class="nm">${x.n}</div>
       <div class="meta">${low(x) ? `<span class="low">فقط ${fa(x.max)} عدد مانده</span>` : unitOf(x)}</div>
@@ -627,7 +628,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     </div>`;
 
   const mini = (x) => `
-    <div class="mini">
+    <div class="mini" data-pdp="${x.id}">
       <div class="img">${pimg(x)}${x.off ? `<span class="off">${fa(x.off)}٪</span>` : ""}${counter(x)}</div>
       <div class="nm">${x.n}</div>
       <b class="mp">${fa(x.p)}<small>تومان</small></b>
@@ -673,7 +674,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
       ${secH("دوباره بخر", "سفارش‌های قبلی")}
       <div class="hs reord">${ORDERS[1].items.concat(ORDERS[2].items).slice(0, 8).map((id) => {
         const x = byId(id);
-        return `<div class="ro"><span class="ro-img">${pimg(x)}</span><b>${fa(x.p)}</b>${S.cart[id] ? `<span class="ro-add on">${fa(S.cart[id])}</span>` : `<button class="ro-add" data-add="${id}">${ic("plus", 14, 2.8)}</button>`}</div>`;
+        return `<div class="ro" data-pdp="${id}"><span class="ro-img">${pimg(x)}</span><b>${fa(x.p)}</b>${S.cart[id] ? `<span class="ro-add on">${fa(S.cart[id])}</span>` : `<button class="ro-add" data-add="${id}">${ic("plus", 14, 2.8)}</button>`}</div>`;
       }).join("")}</div>
     </section>`;
 
@@ -772,7 +773,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
         <span class="brandB">${mark(26)}</span>
         <div class="grow">
           <span class="mor wordB">مادر مارکت</span>
-          <button class="locB">${ic("pin", 14, 2.2)}منزل، خیابان ولیعصر${ic("down", 13, 2.6)}</button>
+          ${MEXT ? MEXT.header() : `<button class="locB">${ic("pin", 14, 2.2)}منزل، خیابان ولیعصر${ic("down", 13, 2.6)}</button>`}
         </div>
         <button class="round">${ic("bell", 20)}<i class="dot"></i></button>
       </div>
@@ -956,7 +957,8 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   };
 
   const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG, vH: homeG };
-  const home = () => HOMES[V]();
+  // ?loading shows the skeletons for a moment, ?error the failed-query card.
+  const home = () => MEXT && LOADING ? MEXT.skHome() : MEXT && ERR ? `${headerB(false)}${MEXT.errorCard()}` : HOMES[V]();
 
   // ---------- other tabs ----------
   const cart = () => {
@@ -1136,7 +1138,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
   const HOT = ["شیر", "برنج", "روغن", "تخمه", "پنیر", "انار", "ماست", "چای"];
   let RECENT = ["پنیر پیتزا", "روغن زیتون", "تافی"];
 
-  const grid = (list) => list.length
+  const grid = (list) => MEXT && LOADING ? MEXT.skGrid() : MEXT && ERR ? MEXT.errorCard() : list.length
     ? `<div class="pgrid">${list.map(pcard).join("")}</div><div class="pend">${ic("check", 15, 2.4)} همه کالاها رو دیدی</div>`
     : "";
   const toolbar = (n) => `
@@ -1243,15 +1245,26 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
     render: (keep) => render(keep),
     setTab: (t) => { S.tab = t; VIEWS.length = 0; EXTS.forEach((x) => x.onTab && x.onTab(t)); render(false); },
     placed: (...a) => EXTS.forEach((x) => x.placed && x.placed(...a)),
+    mark, P,
+    addrs: () => (PEXT ? PEXT.addrs() : []),
+    getName: () => (PEXT ? PEXT.getName() : ["سارا", "محمدی"]),
+    setName: (f, l) => PEXT && PEXT.setName(f, l),
+    openCat: (x) => {
+      const c = D.categories.find((k) => catItems(k.id).some((y) => y.id === x.id)) || D.categories[0];
+      S.tab = "home"; VIEWS.push({ t: "cat", id: c.id, sub: null }); SORT = null; render(false);
+    },
+    retry: () => { ERR = false; render(false); },
+    needName: (done) => (MEXT ? MEXT.needName(done) : false),
   };
   const EXT = PLP && window.MARKET_CART ? window.MARKET_CART(API) : null;
   const OEXT = PLP && window.MARKET_ORDERS ? window.MARKET_ORDERS(API) : null;
   const PEXT = PLP && window.MARKET_PROFILE ? window.MARKET_PROFILE(API) : null;
-  const EXTS = [EXT, OEXT, PEXT].filter(Boolean);
+  const MEXT = PLP && window.MARKET_MORE ? window.MARKET_MORE(API) : null;
+  const EXTS = [EXT, OEXT, PEXT, MEXT].filter(Boolean);
   const profileScreen = PEXT ? PEXT.screen : profile;
   const SCREENS = {
     home, cart: EXT ? EXT.screen : cart,
-    orders: OEXT ? OEXT.screen : orders, profile: OEXT ? () => OEXT.profile(profileScreen) : profileScreen,
+    orders: OEXT ? () => (MEXT && LOADING ? MEXT.skOrders() : OEXT.screen()) : orders, profile: OEXT ? () => OEXT.profile(profileScreen) : profileScreen,
   };
 
   const app = document.getElementById("app");
@@ -1362,6 +1375,7 @@ window.MARKET_DATA = {"slider": ["https://avani.s3.ir-thr-at1.arvanstorage.ir/ma
 
   render(false);
   live();
+  if (LOADING) setTimeout(() => { LOADING = false; render(true); app.querySelector(".scroll").classList.add("xreveal"); }, 1600);
 })();
 
 </script>

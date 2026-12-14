@@ -125,10 +125,10 @@ window.MARKET_CART = (api) => {
     const sp = special(x);
     return `
     <div class="crow">
-      <div class="cimg">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}</div>
+      <div class="cimg" data-pdp="${x.id}">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}</div>
       <div class="cbody">
         ${x.id % 7 === 0 ? `<span class="ctag">کالابرگ</span>` : ""}
-        <div class="cnm">${x.n}</div>
+        <div class="cnm" data-pdp="${x.id}">${x.n}</div>
         <div class="cbot">
           <div class="cpr">${x.o ? `<s>${fa(x.o)}</s>` : ""}<b>${tm(x.p)}</b></div>
           ${CT.undo[x.id] ? ring(x.id) : qtyPill(x, q)}
@@ -399,7 +399,11 @@ window.MARKET_CART = (api) => {
     }
     CT.sheet = null; render();
   };
-  const goCheckout = () => { CT.sheet = null; CT.page = "checkout"; render(false); };
+  const goCheckout = () => {
+    CT.sheet = null;
+    if (api.needName && api.needName(goCheckout)) return;
+    CT.page = "checkout"; render(false);
+  };
   const openSlots = (from) => {
     CT.slotPick = CT.slot; CT.slotDay = CT.slot ? CT.slot.k : (firstSlot() || { k: 0 }).k;
     open("slot", from);
@@ -500,6 +504,7 @@ window.MARKET_CART = (api) => {
       if (!CT.slot || !CT.slot.ok) return openSlots("checkout");
       if (!CT.method) return toast("لطفا روش پرداخت را انتخاب کنید");
       if (CT.method === "ration" && !(+CT.ration >= 1)) return toast("لطفا تعداد نفرات کالابرگ را وارد کنید");
+      if (api.needName && api.needName(ACT.pay)) return;
       if (CT.method === "site" || CT.method === "ration") return open("confirm");
       if (CT.method === "hami") return submit(() => { CT.loading = false; CT.otp = ""; CT.otpErr = ""; CT.cdEnd = Date.now() + 120000; open("otp"); });
       if (apiMethod() === "WALLET" && WALLET >= T().retail + shipFee()) return submit(() => { toast("سفارش شما با موفقیت ثبت شد"); success(); });

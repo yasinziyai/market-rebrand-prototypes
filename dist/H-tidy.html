@@ -1246,6 +1246,170 @@ img { display: block; }
 .pa-mini button { flex-shrink: 0; padding: 5px 10px; border-radius: 10px; background: #fff; color: var(--b600); font-size: 11.5px; font-weight: 800; }
 
 </style>
+  <style>
+/* =========================================================
+   H — product details, address picker, login, and the small
+   global states (name step, failed query, skeletons, offline,
+   update). Same white-on-grey surfaces as the rest of H; colour
+   only where it means something.
+   ========================================================= */
+
+/* product details */
+.xsheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 31; max-height: calc(100% - 46px); display: flex; flex-direction: column; border-radius: 28px 28px 0 0; background: var(--bg); animation: pup .28s cubic-bezier(.2, .8, .2, 1); }
+.xtop { display: flex; justify-content: flex-end; padding: 14px 16px 10px; }
+.xtop .cx { background: #fff; }
+.xbody { flex: 1; min-height: 0; overflow-y: auto; padding: 0 16px 14px; }
+.ximg { position: relative; width: 100%; height: 290px; display: grid; place-items: center; border-radius: 24px; background: #fff; }
+.ximg img { width: 76%; height: 86%; object-fit: contain; }
+.ximg.oos img { filter: grayscale(1) contrast(.95); opacity: .6; }
+.xration { position: absolute; top: 12px; left: 12px; margin: 0; }
+.xinfo { margin-top: 8px; padding: 18px 16px 6px; border-radius: 24px; background: #fff; }
+.xinfo h2 { font-size: 15px; font-weight: 800; line-height: 1.85; color: var(--ink); }
+.xinfo p { margin-top: 8px; font-size: 12.5px; line-height: 1.9; color: var(--ink2); }
+.xmeta { display: grid; grid-template-columns: 1fr 1fr; margin: 16px 0 0; border-top: 1.5px dashed var(--line); }
+.xmeta > div { min-width: 0; padding: 14px 0 12px; }
+.xmeta > div:first-child { padding-left: 14px; border-left: 1px solid var(--line); }
+.xmeta > div + div { padding-right: 14px; cursor: pointer; }
+.xmeta dt { font-size: 11px; color: var(--muted); }
+.xmeta dd { display: flex; align-items: center; gap: 2px; margin: 4px 0 0; font-size: 13px; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.xmeta > div + div dd { color: var(--b600); }
+.xbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 26px; background: #fff; border-radius: 24px 24px 0 0; box-shadow: 0 -10px 24px -20px rgba(20, 45, 90, .5); }
+.xpr { display: flex; flex-direction: column; align-items: flex-start; }
+.xold { display: flex; align-items: center; gap: 6px; }
+.xold s { font-size: 12px; color: var(--faint); }
+.xold i { padding: 1px 7px; border-radius: 8px; background: var(--red); color: #fff; font-size: 11px; font-style: normal; font-weight: 800; }
+.xpr b { font-size: 20px; font-weight: 900; color: var(--ink); }
+.xpr b small { margin-right: 4px; font-size: 11px; font-weight: 500; color: var(--muted); }
+.xoos { font-size: 14px; font-weight: 800; color: var(--muted); }
+.xbuy { height: 50px; min-width: 150px; padding: 0 22px; border-radius: 16px; background: var(--b600); color: #fff; font-size: 14px; font-weight: 800; transition: transform .12s; }
+.xbuy:active { transform: scale(.97); }
+.xbuy:disabled { background: var(--line); color: var(--muted); }
+.xqty { display: flex; align-items: center; height: 50px; padding: 0 5px; border-radius: 16px; background: var(--bg); }
+.xqty button { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--ink); display: grid; place-items: center; box-shadow: 0 3px 8px -6px rgba(20, 45, 90, .5); }
+.xqty button:disabled { opacity: .4; }
+.xqty span { min-width: 54px; display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+.xqty b { font-size: 17px; font-weight: 900; color: var(--ink); }
+.xqty small { font-size: 10px; color: var(--muted); }
+.xzoom { position: absolute; inset: 0; z-index: 40; display: grid; place-items: center; background: rgba(16, 24, 40, .6); animation: pfade .2s ease-out; }
+.xzoom > div { width: 86%; aspect-ratio: 1; display: grid; place-items: center; border-radius: 26px; background: #fff; animation: xpop .22s cubic-bezier(.2, .8, .2, 1); }
+@keyframes xpop { from { opacity: 0; transform: scale(.94); } }
+.xzoom img { width: 82%; height: 82%; object-fit: contain; }
+
+/* header address */
+.xloc { min-width: 0; max-width: 210px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.locB.xask { gap: 5px; margin-top: 4px; padding: 3px 4px 3px 8px; border-radius: 11px; background: #FFF1DB; color: #B26A00; font-size: 11px; }
+.locB.xask svg:first-child { color: #B26A00; }
+.locB.xask b { padding: 3px 9px; border-radius: 8px; background: #fff; font-size: 11px; font-weight: 800; }
+
+/* select address */
+.xsh-h h4 { display: flex; align-items: center; gap: 6px; }
+.xsh-h h4 svg { color: var(--b600); }
+.xadd { display: inline-flex; align-items: center; gap: 4px; height: 36px; margin-top: 12px; padding: 0 12px; border-radius: 12px; background: var(--b50); color: var(--b600); font-size: 12.5px; font-weight: 800; }
+.xlist { display: flex; flex-direction: column; gap: 8px; max-height: 300px; margin-top: 14px; overflow-y: auto; }
+.xlist.busy .xaddr { opacity: .7; pointer-events: none; }
+.xaddr { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border-radius: 18px; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); cursor: pointer; transition: box-shadow .15s, background .15s; }
+.xaddr.on { background: #F7FAFE; box-shadow: inset 0 0 0 1.5px var(--b300); }
+.xradio { flex-shrink: 0; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--faint); transition: box-shadow .15s; }
+.xaddr.on .xradio { box-shadow: inset 0 0 0 6px var(--b600); }
+.xaddr b { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.xaddr span { display: -webkit-box; margin-top: 4px; font-size: 12px; line-height: 1.8; color: var(--ink2); overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.xdel { flex-shrink: 0; width: 30px; height: 30px; border-radius: 10px; background: var(--red50); color: #D63A2B; display: grid; place-items: center; }
+.xnone { min-height: 180px; display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+.xfoot { position: sticky; bottom: -30px; margin: 14px -20px -30px; padding: 0 20px 26px; background: #fff; border-top: 1px solid var(--line); }
+.xfoot .cbtn.wide { margin-top: 14px; }
+
+/* map step */
+.xmap { position: relative; height: 300px; margin-top: 12px; border-radius: 20px; overflow: hidden; }
+.xmap > svg { width: 100%; height: 100%; display: block; }
+.xfind { position: absolute; top: 12px; left: 12px; right: 12px; z-index: 2; display: flex; height: 48px; border-radius: 15px; background: #fff; box-shadow: 0 10px 20px -12px rgba(20, 45, 90, .5); }
+.xfind label { flex: 3; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 0 12px; color: var(--muted); }
+.xfind input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 12.5px; color: var(--ink); }
+.xcity { flex: 1; display: flex; align-items: center; justify-content: center; gap: 4px; margin: 10px 0; border-right: 1px solid var(--line); font-size: 12px; font-weight: 800; color: var(--ink2); }
+.xcity svg { transition: transform .14s; }
+.xcity.open svg { transform: rotate(180deg); }
+.xdrop { position: absolute; top: 66px; left: 12px; right: 12px; z-index: 3; max-height: 180px; overflow-y: auto; border-radius: 15px; background: #fff; box-shadow: 0 14px 28px -14px rgba(20, 45, 90, .55); transform-origin: top; animation: xdrop .2s ease-out; }
+.xdrop button { width: 100%; display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; border-bottom: 1px solid var(--line); color: var(--muted); text-align: right; }
+.xdrop button:last-child { border-bottom: 0; }
+.xdrop b { display: block; font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.xdrop small { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
+.xdrop p { padding: 14px; text-align: center; font-size: 12px; color: var(--muted); }
+@keyframes xdrop { from { opacity: 0; transform: scale(.95); } }
+
+/* details step */
+.xprev { position: relative; height: 130px; margin-top: 12px; border-radius: 18px; overflow: hidden; }
+.xprev svg { width: 100%; height: 100%; display: block; }
+.xprev::after { content: ""; position: absolute; inset: 0; background: rgba(16, 24, 40, .2); }
+.xprev button { position: absolute; right: 10px; bottom: 10px; z-index: 1; padding: 6px 12px; border-radius: 12px; background: #fff; color: var(--b600); font-size: 11.5px; font-weight: 800; }
+.xlock { margin-top: 6px; padding: 12px 14px; border-radius: 16px; background: var(--bg); font-size: 13px; line-height: 1.9; }
+.xlock span { color: var(--muted); font-weight: 600; }
+.xlock textarea { display: block; width: 100%; min-height: 44px; border: 0; outline: none; background: none; resize: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--ink); }
+.xreq { display: flex; align-items: center; gap: 2px; }
+.xreq i { font-style: normal; color: #D63A2B; }
+.xreq em { margin-right: auto; font-style: normal; font-size: 10.5px; color: #D63A2B; }
+.clbl.bad .xreq { color: #D63A2B; }
+.clbl.bad .cfield, .cfield.bad { box-shadow: inset 0 0 0 1.5px #E5483A; }
+
+/* login */
+.xauth { position: absolute; inset: 0; z-index: 45; overflow-y: auto; padding: 0 16px 40px; background: var(--bg); animation: pfade .2s ease-out; }
+.xa-logo { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 96px; }
+.xa-logo .mor { font-size: 22px; color: var(--ink); }
+.xa-card { margin-top: 34px; padding: 22px 18px; border-radius: 26px; background: #fff; box-shadow: 0 14px 30px -22px rgba(20, 45, 90, .45); }
+.xa-top { display: flex; align-items: center; justify-content: space-between; }
+.xa-top h2 { font-size: 17px; font-weight: 800; color: var(--ink); }
+.xa-top button { font-size: 11.5px; font-weight: 800; color: var(--b600); }
+.xa-hi { margin: 22px 0 10px; font-size: 13px; line-height: 1.9; color: var(--ink2); }
+.xa-hi b { display: block; font-size: 26px; font-weight: 400; color: var(--ink); }
+.xa-terms { margin-top: 4px; font-size: 11.5px; line-height: 1.9; color: var(--muted); }
+.xa-terms a { color: var(--b600); font-weight: 700; }
+.xauth .cotp-row [data-xcd] { color: var(--b700); }
+.xauth .cotp-row [data-xcd-btn] { color: var(--muted); }
+.xauth .cotp-row [data-xcd-btn].ready { color: var(--b600); }
+.xspin { display: inline-block; width: 18px; height: 18px; vertical-align: middle; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: spin .8s linear infinite; }
+.cbtn .xspin + * { margin-right: 6px; }
+.cbtn.danger .xspin { margin-left: 6px; }
+
+/* name before order */
+.xname-t { margin-top: 12px; font-size: 16px; font-weight: 800; color: var(--ink); }
+.xname .csub { margin-top: 4px; }
+.xname .pfl { margin-top: 12px; }
+.xname .cerr { min-height: 0; margin-top: 4px; }
+
+/* failed query */
+.xerr { display: flex; flex-direction: column; align-items: center; margin: 24px 16px; padding: 28px 20px; border-radius: 24px; background: #fff; text-align: center; box-shadow: 0 10px 26px -22px rgba(20, 45, 90, .5); }
+.xerr-i { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: #FFF1DB; color: #B26A00; font-size: 19px; font-weight: 900; }
+.xerr h4 { margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.xerr p { margin: 6px 0 16px; font-size: 12.5px; line-height: 1.9; color: var(--muted); }
+.xerr .cbtn { min-width: 132px; height: 44px; }
+
+/* skeletons: one shimmer for the whole screen */
+.xskel { position: relative; overflow: hidden; }
+.xskel::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(106deg, transparent 38%, rgba(255, 255, 255, .6) 50%, transparent 62%) 0 0 / 260% 100%; animation: xshine 1.3s ease-in-out infinite; }
+@keyframes xshine { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.xsk { display: block; background: #E5EAF1; }
+.xsk-pc { padding: 8px; border-radius: 20px; background: #fff; }
+.xsk-h { display: flex; align-items: center; gap: 10px; padding: 52px 16px 0; }
+.xsk-h .grow { display: flex; flex-direction: column; align-items: flex-start; }
+.xsk-cats { display: flex; gap: 14px; padding: 22px 16px 0; overflow: hidden; }
+.xsk-cats > div { display: flex; flex-direction: column; align-items: center; }
+.xsk-t { display: flex; align-items: center; justify-content: space-between; padding: 28px 16px 12px; }
+.xsk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 16px; }
+.xsk-th { display: flex; gap: 8px; margin-top: 12px; }
+.xskel.olist .ohead { align-items: center; }
+.xreveal > * { animation: xrev .26s ease-out both; }
+@keyframes xrev { from { opacity: 0; transform: translateY(10px); } }
+
+/* offline */
+.xnet { position: absolute; top: 0; left: 0; right: 0; z-index: 70; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 50px 16px 11px; background: #D63A2B; color: #fff; font-size: 12.5px; font-weight: 800; pointer-events: none; animation: xnet .22s ease-out; }
+.xnet i { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: opulse 1.6s ease-in-out infinite; }
+@keyframes xnet { from { transform: translateY(-100%); } }
+
+/* update */
+.xupd-art { display: grid; place-items: center; margin: 14px 0 4px; }
+.xupd p { margin-top: 10px; font-size: 13px; line-height: 1.9; color: var(--ink2); text-align: center; }
+.cmodal.xupd .cmodal-h + .xupd-art + p { text-align: center; }
+.cpair.one .cbtn { flex: 1; }
+
+</style>
 </head>
 <body class="vC vD vG vH plp" data-v="vH">
 <div class="app" id="app"></div>
@@ -1382,10 +1546,10 @@ window.MARKET_CART = (api) => {
     const sp = special(x);
     return `
     <div class="crow">
-      <div class="cimg">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}</div>
+      <div class="cimg" data-pdp="${x.id}">${pimg(x)}${x.off ? `<span class="coff">${fa(x.off)}٪</span>` : ""}</div>
       <div class="cbody">
         ${x.id % 7 === 0 ? `<span class="ctag">کالابرگ</span>` : ""}
-        <div class="cnm">${x.n}</div>
+        <div class="cnm" data-pdp="${x.id}">${x.n}</div>
         <div class="cbot">
           <div class="cpr">${x.o ? `<s>${fa(x.o)}</s>` : ""}<b>${tm(x.p)}</b></div>
           ${CT.undo[x.id] ? ring(x.id) : qtyPill(x, q)}
@@ -1656,7 +1820,11 @@ window.MARKET_CART = (api) => {
     }
     CT.sheet = null; render();
   };
-  const goCheckout = () => { CT.sheet = null; CT.page = "checkout"; render(false); };
+  const goCheckout = () => {
+    CT.sheet = null;
+    if (api.needName && api.needName(goCheckout)) return;
+    CT.page = "checkout"; render(false);
+  };
   const openSlots = (from) => {
     CT.slotPick = CT.slot; CT.slotDay = CT.slot ? CT.slot.k : (firstSlot() || { k: 0 }).k;
     open("slot", from);
@@ -1757,6 +1925,7 @@ window.MARKET_CART = (api) => {
       if (!CT.slot || !CT.slot.ok) return openSlots("checkout");
       if (!CT.method) return toast("لطفا روش پرداخت را انتخاب کنید");
       if (CT.method === "ration" && !(+CT.ration >= 1)) return toast("لطفا تعداد نفرات کالابرگ را وارد کنید");
+      if (api.needName && api.needName(ACT.pay)) return;
       if (CT.method === "site" || CT.method === "ration") return open("confirm");
       if (CT.method === "hami") return submit(() => { CT.loading = false; CT.otp = ""; CT.otpErr = ""; CT.cdEnd = Date.now() + 120000; open("otp"); });
       if (apiMethod() === "WALLET" && WALLET >= T().retail + shipFee()) return submit(() => { toast("سفارش شما با موفقیت ثبت شد"); success(); });
@@ -2349,9 +2518,10 @@ window.MARKET_PROFILE = (api) => {
   const tm = (n) => `${fa(n)}<small>تومان</small>`;
 
   // ---------- data ----------
+  const NONAME = new URLSearchParams(location.search).has("noname");
   const PS = {
     page: null, sheet: null,
-    first: "سارا", last: "محمدی", mobile: "09123456789", ef: "", el: "",
+    first: NONAME ? "" : "سارا", last: NONAME ? "" : "محمدی", mobile: "09123456789", ef: "", el: "",
     balance: 1250000, wdVisible: true,
     addrs: [
       { id: 1, t: "خانه", l: "تهران، خیابان ولیعصر، بالاتر از پارک ساعی، کوچه ۱۲، پلاک ۸، واحد ۳" },
@@ -2692,7 +2862,7 @@ window.MARKET_PROFILE = (api) => {
       PS.sheet = null; render(); toast("موقعیت انتخابی شما با موفقیت ثبت شد.");
     },
     deladdr: (d) => { PS.del = +d.id; PS.sheet = "deladdr"; render(); },
-    delok: () => { PS.addrs = PS.addrs.filter((a) => a.id !== PS.del); PS.sheet = null; render(); toast("آدرس مورد نظر حذف شد"); },
+    delok: () => { PS.addrs.splice(PS.addrs.findIndex((a) => a.id === PS.del), 1); PS.sheet = null; render(); toast("آدرس مورد نظر حذف شد"); },
     logout: () => { PS.sheet = "logout"; render(); },
     logoutok: () => { PS.sheet = null; S.cart = {}; api.setTab("home"); },
   };
@@ -2741,6 +2911,464 @@ window.MARKET_PROFILE = (api) => {
     onTab: (t) => { if (t !== "profile") { PS.page = null; PS.sheet = null; } },
     bind: (root) => { root.addEventListener("click", onClick, true); root.addEventListener("input", onInput); },
     after: sync,
+    addrs: () => PS.addrs,
+    getName: () => [PS.first, PS.last],
+    setName: (f, l) => { PS.first = f; PS.last = l; },
+  };
+};
+
+</script>
+  <script>
+// The rest of the market for H: product details (PdpModal), the address
+// picker opened from the home header (SelectAddressModal + MarketAddressModal),
+// the login page (app/market/auth with LoginCom / OtpCom) and the small
+// global modals and states. Rules and strings follow the app.
+window.MARKET_MORE = (api) => {
+  const { S, ic, fa, MOR, byId, pimg } = api;
+  const qs = new URLSearchParams(location.search);
+  const pd = (s) => String(s).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  const en = (s) => String(s).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "");
+  const app = () => document.getElementById("app");
+  const render = (keep = true) => api.render(keep);
+  const tm = (n) => `${fa(n)}<small>تومان</small>`;
+
+  // ---------- catalogue rules (CartItemsContext) ----------
+  const KG = (x) => x.u !== "عدد";
+  const step = (x) => (KG(x) ? 0.5 : 1);
+  const maxOf = (x) => Math.floor((x.max || 0) / step(x)) * step(x);
+  const ration = (x) => x.id % 7 === 0;
+  // Brand isn't in the snapshot; the last word of the name usually is it.
+  const brandOf = (x) => {
+    const w = x.n.replace(/\(.*?\)/g, "").trim().split(/\s+/).pop();
+    return w && !/\d|%/.test(w) && w.length > 1 ? w : "سایر";
+  };
+
+  // ---------- state ----------
+  const M = {
+    pdp: null, zoom: false,
+    sheet: null, pick: null, del: null, deleting: false, changing: false,
+    guest: qs.has("guest"), active: qs.has("noaddr") ? null : 1, local: null,
+    map: { step: 1, q: "", searching: false, results: null, city: "تهران", cityOpen: false, details: "", plate: "", unit: "", title: "", err: false, saving: false, where: "تهران، خیابان شریعتی، بالاتر از پل سیدخندان" },
+    auth: qs.has("auth") ? { step: 1, mobile: "", code: "", busy: false, end: 0, back: null } : null,
+    offline: qs.has("offline"), name: null, retrying: false,
+    // UpdateModal (store update, ?update=force or ?update) and EasUpdateModal (?ota).
+    update: qs.has("update") ? (qs.get("update") === "force" ? "force" : "soft") : qs.has("ota") ? "ota" : null,
+  };
+  if (qs.has("noaddr")) api.addrs().length = 0;
+  const BRANCH = { 1: "ولیعصر", 2: "ونک" };
+  const addrOf = () => (M.guest ? M.local : api.addrs().find((a) => a.id === M.active) || api.addrs()[0] || null);
+
+  // ---------- product details ----------
+  const qtyBox = (x) => {
+    const q = S.cart[x.id] || 0, mx = maxOf(x);
+    if (mx <= 0) return `<button class="xbuy" disabled>افزودن به سبد</button>`;
+    if (!q) return `<button class="xbuy" data-m="buy">افزودن به سبد</button>`;
+    const atMin = q - step(x) < step(x) - 1e-9;
+    return `
+      <div class="xqty">
+        <button data-m="inc" aria-label="افزودن تعداد محصول" ${q + step(x) > mx + 1e-9 ? "disabled" : ""}>${ic("plus", 20, 2.4)}</button>
+        <span><b>${KG(x) ? fa(Number(q.toFixed(1))) : fa(q)}</b>${KG(x) ? "<small>کیلو گرم</small>" : ""}</span>
+        <button data-m="dec" aria-label="${atMin ? "حذف محصول از سبد خرید" : "کم کردن تعداد محصول"}">${ic(atMin ? "trash" : "minus", 20, 2.2)}</button>
+      </div>`;
+  };
+  const pdp = () => {
+    const x = byId(M.pdp), oos = maxOf(x) <= 0;
+    return `<div class="cscrim" data-m="close"></div>
+      <div class="xsheet" role="dialog" aria-label="${x.n}">
+        <div class="xtop"><button class="cx" data-m="close" aria-label="بستن جزئیات محصول">${ic("x", 18, 2.4)}</button></div>
+        <div class="xbody">
+          <button class="ximg ${oos ? "oos" : ""}" data-m="zoom" ${x.img ? "" : "disabled"}>${pimg(x)}${ration(x) ? `<span class="ctag xration">کالابرگ</span>` : ""}</button>
+          <div class="xinfo">
+            <h2>${x.n}</h2>
+            ${x.dec ? `<p>${x.dec}</p>` : ""}
+            <dl class="xmeta">
+              <div><dt>برنــد کالا</dt><dd>${brandOf(x)}</dd></div>
+              <div data-m="cat" role="button"><dt>دسته‌بندی</dt><dd>${x.cat || "سایر"}${ic("chev", 14, 2.4)}</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="xbar">
+          <div class="xpr">${oos ? `<span class="xoos">ناموجود</span>` : `
+            ${x.off ? `<span class="xold"><s>${fa(x.o)}</s><i>٪${fa(x.off)}</i></span>` : ""}
+            <b>${tm(x.p)}</b>`}
+          </div>
+          ${qtyBox(x)}
+        </div>
+      </div>
+      ${M.zoom ? `<div class="xzoom" data-m="unzoom"><div>${pimg(x)}</div></div>` : ""}`;
+  };
+
+  // ---------- address picker ----------
+  const header = () => {
+    const a = addrOf();
+    if (!a) return `<button class="locB xask" data-m="addr">${ic("pin", 14, 2.2)}آدرس خود را انتخاب کنید<b>انتخاب آدرس</b></button>`;
+    return `<button class="locB" data-m="addr">${ic("pin", 14, 2.2)}<span class="xloc">${a.l}</span>${ic("down", 13, 2.6)}</button>`;
+  };
+  const selectSheet = () => {
+    const list = api.addrs(), busy = M.changing;
+    return `
+      <div class="csheet-h xsh-h"><h4>${ic("pin", 19, 2)}انتخاب آدرس</h4><button class="cx" data-m="close" aria-label="بستن انتخاب آدرس">${ic("x", 16, 2.4)}</button></div>
+      <button class="xadd" data-m="mapopen">${ic("plus", 16, 2.4)}افزودن آدرس جدید</button>
+      <div class="xlist ${busy ? "busy" : ""}">${list.length ? list.map((a) => `
+        <div class="xaddr ${M.pick === a.id ? "on" : ""}" data-m="pick" data-id="${a.id}" role="radio" aria-checked="${M.pick === a.id}">
+          <i class="xradio"></i>
+          <div class="grow"><b>${a.t || " آدرس"}</b><span>${a.l}</span></div>
+          <button class="xdel" data-m="del" data-id="${a.id}" aria-label="حذف آدرس ${a.t}">${ic("trash", 16, 2)}</button>
+        </div>`).join("") : `<p class="xnone">آدرسی ثبت نشده</p>`}
+      </div>
+      <div class="xfoot"><button class="cbtn wide" data-m="save" ${busy ? "disabled" : ""}>${M.guest ? "ورود / ثبت نام" : " ذخیره"}</button></div>`;
+  };
+  const MAP = `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMid slice"><rect width="360" height="300" fill="#E9F0F7"/><path d="M250 -10c30 70 10 130 70 160s30 80 60 140" fill="none" stroke="#CFE2F6" stroke-width="24"/><ellipse cx="80" cy="80" rx="64" ry="36" fill="#DDEBC8"/><ellipse cx="300" cy="260" rx="50" ry="26" fill="#DDEBC8"/><g stroke="#fff" stroke-linecap="round" fill="none"><path d="M-10 170h380M150 -10v320" stroke-width="13"/><path d="M-10 60l140 20M230 -10l-30 320M20 300l80-110M260 240h110M300 -10v110" stroke-width="7"/></g></svg>`;
+  const RESULTS = (q) => [
+    [`${q}`, `${M.map.city}، منطقه ۳، ${q}`],
+    [`میدان ${q}`, `${M.map.city}، منطقه ۶، میدان ${q}`],
+    [`کوچه ${q}`, `${M.map.city}، منطقه ۲، خیابان ولیعصر، کوچه ${q}`],
+  ];
+  const mapSheet = () => {
+    const m = M.map;
+    if (m.step === 1) return `
+      <div class="csheet-h"><h4>انتخاب آدرس روی نقشه</h4><button class="cx" data-m="close" aria-label="بستن انتخاب آدرس روی نقشه">${ic("x", 16, 2.4)}</button></div>
+      <div class="xmap">${MAP}
+        <div class="xfind">
+          <label>${ic("search", 18, 2)}<input data-mi="q" value="${m.q}" placeholder="... جستجوی محله، خیابان و "></label>
+          <button class="xcity ${m.cityOpen ? "open" : ""}" data-m="city">${m.city || "شهر"}${ic("down", 13, 2.6)}</button>
+        </div>
+        ${m.cityOpen ? `<div class="xdrop">${["تهران", "کرج", "اصفهان"].map((c) => `<button data-m="setcity" data-c="${c}">${c}</button>`).join("")}</div>`
+          : m.searching ? `<div class="xdrop"><p>در حال جستجو...</p></div>`
+          : m.results ? `<div class="xdrop">${m.results.map(([t, l], i) => `<button data-m="res" data-i="${i}">${ic("pin", 15, 2)}<span><b>${t}</b><small>${l}</small></span></button>`).join("")}</div>` : ""}
+        <span class="cpin big"><b>سفارش در این محل تحویل داده می‌شود</b><i></i></span>
+      </div>
+      <p class="pa-line">${ic("pin", 15, 2)}${m.where || "آدرس انتخاب نشده است"}</p>
+      <div class="cpair">
+        ${M.guest && S.tab !== "profile" ? `<button class="cbtn ghost" data-m="login">ورود و ثبت نام</button>` : ""}
+        <button class="cbtn" data-m="mapnext">ثبت موقعیت</button>
+      </div>`;
+    return `
+      <div class="csheet-h"><h4>انتخاب آدرس روی نقشه</h4></div>
+      <div class="xprev">${MAP}<button data-m="mapback">ویرایش موقعیت</button></div>
+      <label class="clbl">جزییات آدرس<div class="xlock"><span>${m.where}، </span><textarea data-mi="details" placeholder="جزئیات بیشتر آدرس را بنویسید...">${m.details}</textarea></div></label>
+      <div class="wtwo">
+        <label class="clbl ${m.err ? "bad" : ""}" data-plate><span class="xreq">پلاک<i>*</i><em>${m.err ? "این فیلد الزامی است" : ""}</em></span><input class="cfield" data-mi="plate" inputmode="numeric" value="${pd(m.plate)}"></label>
+        <label class="clbl">واحد<input class="cfield" data-mi="unit" inputmode="numeric" value="${pd(m.unit)}"></label>
+      </div>
+      <label class="clbl">عنوان<input class="cfield" data-mi="title" value="${m.title}"></label>
+      <div class="xfoot"><button class="cbtn wide ${m.err ? "dim" : ""}" data-m="mapsave" ${m.saving ? "disabled" : ""}>${m.saving ? "در حال ثبت..." : "تایید و ثبت آدرس"}</button></div>`;
+  };
+
+  // ---------- login page ----------
+  const authPage = () => {
+    const a = M.auth;
+    const top = (t) => `<div class="xa-top"><h2>${t}</h2><button data-m="asguest">ورود کاربر مهمان</button></div>`;
+    const body = a.step === 1 ? `
+      ${top("ورود یا ثبت‌نام")}
+      <p class="xa-hi"><b>${MOR("سلام!")}</b>لطفا شماره موبایل خود را وارد کنید.</p>
+      <input class="cfield" data-mi="mobile" inputmode="numeric" maxlength="11" value="${pd(a.mobile)}" placeholder="مثال  ۰۹۱۱۲۳۴۴۶۷۳۹" autofocus>
+      <p class="cerr" data-merr>${a.mobile.length > 1 && !a.mobile.startsWith("09") ? "شماره موبایل وارد شده معتبر نیست" : ""}</p>
+      <p class="xa-terms">ورود شما به معنای پذیرش <a>شرایط و قوانین مادرمارکت </a>است .</p>
+      <button class="cbtn wide" data-m="send" data-ok="mobile" ${a.mobile.length === 11 && !a.busy ? "" : "disabled"}>${a.busy ? `<i class="xspin"></i>` : " ادامه "}</button>` : `
+      ${top("کد تایید")}
+      <p class="xa-hi">کد ارسال‌شده به شماره ${pd(a.mobile)} را وارد کنید</p>
+      <label class="cotp n5"><input data-mi="code" inputmode="numeric" maxlength="5" autocomplete="one-time-code" autofocus>${[0, 1, 2, 3, 4].map(() => "<span></span>").join("")}</label>
+      <div class="cotp-row"><button data-m="editnum">${ic("note", 15, 2)}ویرایش شماره موبایل</button><button data-m="resend" data-xcd-btn> دریافت مجدد کد <b data-xcd></b></button></div>
+      <button class="cbtn wide" data-m="verify" ${a.busy ? "disabled" : ""}>${a.busy ? `<i class="xspin"></i>` : " ادامه "}</button>`;
+    return `<div class="xauth">
+      <div class="xa-logo">${api.mark(64)}<span class="mor">مادر مارکت</span></div>
+      <div class="xa-card">${body}</div>
+    </div>`;
+  };
+
+  // ---------- small global modals ----------
+  // NameRequiredModal: asked once, right before an order goes in.
+  const nameSheet = () => {
+    const n = M.name;
+    const fl = (k, label, err) => `
+      <label class="pfl"><input class="cfield ${n.tried && !n[k].trim() ? "bad" : ""}" data-mi="${k}" value="${n[k]}" placeholder=" "><span>${label}</span></label>
+      <p class="cerr" data-nerr="${k}">${n.tried && !n[k].trim() ? err : ""}</p>`;
+    return `<div class="cscrim" data-m="namex"></div><div class="csheet xname" role="dialog">
+      <h4 class="xname-t">قبل از ثبت سفارش</h4>
+      <p class="csub">لطفاً نام و نام خانوادگی خود را وارد کنید.</p>
+      ${fl("f", "نام", "نام را وارد کنید")}
+      ${fl("l", "نام خانوادگی", "نام خانوادگی را وارد کنید")}
+      <button class="cbtn wide" data-m="namesave" data-ok="name" ${n.f.trim() && n.l.trim() && !n.busy ? "" : "disabled"}>${n.busy ? "در حال ذخیره..." : "ثبت تغییرات"}</button>
+    </div>`;
+  };
+
+  // QueryErrorState, with the screen's own title when it has one.
+  const errorCard = (t = "خطا در دریافت اطلاعات", b = "اتصال اینترنت را بررسی کنید و دوباره تلاش کنید.", retry = true) => `
+    <div class="xerr fade">
+      <span class="xerr-i">!</span>
+      <h4>${t}</h4>
+      <p>${b}</p>
+      ${retry ? `<button class="cbtn" data-m="retry" ${M.retrying ? "disabled" : ""}>${M.retrying ? `<i class="xspin"></i>` : "تلاش دوباره"}</button>` : ""}
+    </div>`;
+
+  // Skeletons: one quiet shimmer over the whole screen (MarketSkeletonProvider).
+  const sk = (w, h, r = 8, x = "") => `<i class="xsk" style="width:${w};height:${h ? `${h}px` : "auto"};border-radius:${r}px;${x}"></i>`;
+  const skCard = () => `<div class="xsk-pc">${sk("100%", 0, 15, "aspect-ratio:1")}${sk("90%", 11, 6, "margin-top:10px")}${sk("64%", 11, 6, "margin-top:7px")}${sk("46%", 14, 6, "margin-top:12px")}</div>`;
+  const skGrid = (n = 6) => `<div class="xskel"><div class="pgrid">${Array.from({ length: n }, skCard).join("")}</div></div>`;
+  const skHome = () => `<div class="xskel">
+      <div class="xsk-h">${sk("44px", 44, 15)}<div class="grow">${sk("40%", 14)}${sk("62%", 11, 6, "margin-top:8px")}</div>${sk("44px", 44, 15)}</div>
+      ${sk("calc(100% - 32px)", 50, 16, "margin:14px 16px 0")}
+      <div class="xsk-cats">${Array.from({ length: 5 }, () => `<div>${sk("64px", 64, 20)}${sk("48px", 10, 5, "margin-top:8px")}</div>`).join("")}</div>
+      ${sk("calc(100% - 32px)", 150, 22, "margin:22px 16px 0")}
+      <div class="xsk-t">${sk("120px", 16)}${sk("60px", 12)}</div>
+      <div class="xsk-row">${Array.from({ length: 3 }, skCard).join("")}</div>
+      <div class="xsk-t">${sk("96px", 16)}${sk("60px", 12)}</div>
+      <div class="xsk-row">${Array.from({ length: 3 }, skCard).join("")}</div>
+    </div>`;
+  const skOrders = () => `<header class="ohdr"><h1>سفارشات</h1><div class="ochips">${[70, 64, 84].map((w) => sk(`${w}px`, 34, 12)).join("")}</div></header>
+    <div class="xskel olist">${Array.from({ length: 4 }, () => `<div class="ocard">
+      <div class="ohead">${sk("55%", 14)}${sk("60px", 20, 10)}</div>${sk("70%", 12, 6, "margin-top:12px")}${sk("45%", 12, 6, "margin-top:8px")}
+      <div class="xsk-th">${Array.from({ length: 4 }, () => sk("52px", 52, 14)).join("")}</div>${sk("100%", 40, 13, "margin-top:12px")}</div>`).join("")}</div>`;
+
+  // ---------- overlay ----------
+  const overlay = () => {
+    let out = "";
+    if (M.offline) out += `<div class="xnet" role="alert" aria-live="polite"><i></i>اتصال اینترنت برقرار نیست</div>`;
+    if (M.auth) return out + authPage();
+    if (M.sheet === "select") out += `<div class="cscrim" data-m="close"></div><div class="csheet xsel">${selectSheet()}</div>`;
+    if (M.sheet === "map") out += `<div class="cscrim" ${M.map.step === 1 ? "" : 'data-m="close"'}></div><div class="csheet xmapsheet">${mapSheet()}</div>`;
+    if (M.del) out += `<div class="cscrim" data-m="delno"></div><div class="cmodal">
+      <div class="cmodal-h"><h4>حذف آدرس</h4><button class="cx" data-m="delno" aria-label="بستن" ${M.deleting ? "disabled" : ""}>${ic("x", 16, 2.4)}</button></div>
+      <p>آیا از حذف این آدرس مطمئن هستید؟</p>
+      <div class="cpair"><button class="cbtn danger" data-m="delok" ${M.deleting ? "disabled" : ""}>${M.deleting ? `<i class="xspin"></i>در حال حذف...` : "حذف"}</button><button class="cbtn ghost" data-m="delno" ${M.deleting ? "disabled" : ""}>انصراف</button></div></div>`;
+    if (M.changing) out += `<div class="cload"><div><i></i><b>در حال تغییر آدرس...</b></div></div>`;
+    if (M.pdp) out += pdp();
+    if (M.name) out += nameSheet();
+    if (M.update === "ota") out += `<div class="cscrim" data-m="later"></div><div class="csheet xupd">
+      <div class="xupd-art">${api.mark(34)}</div>
+      <p>نسخه جدید آماده نصب است. برای اعمال بروزرسانی، روی «بروزرسانی کن» بزنید.</p>
+      <div class="cpair"><button class="cbtn" data-m="reload">بروزرسانی کن</button><button class="cbtn ghost" data-m="later">بعدا</button></div></div>`;
+    else if (M.update) out += `<div class="cscrim" ${M.update === "force" ? "" : 'data-m="later"'}></div><div class="cmodal xupd">
+      <div class="cmodal-h"><h4>بروزرسانی</h4></div>
+      <div class="xupd-art">${api.mark(34)}</div>
+      <p>نسخه جدید اپلیکیشن آماده دانلود است. برای استفاده از آخرین امکانات و تجربه بهتر، لطفا برنامه را به‌روزرسانی کنید.</p>
+      <div class="cpair ${M.update === "force" ? "one" : ""}"><button class="cbtn" data-m="store">به‌روزرسانی</button>${M.update === "force" ? "" : `<button class="cbtn ghost" data-m="later">بعدا</button>`}</div></div>`;
+    return out;
+  };
+
+  // ---------- behaviour ----------
+  let toastTimer, searchTimer, cdTimer;
+  const toast = (msg) => setTimeout(() => {
+    app().querySelectorAll(".ctoast").forEach((n) => n.remove());
+    const el = document.createElement("div");
+    el.className = "ctoast"; el.textContent = msg; app().appendChild(el);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.remove(), 3000);
+  }, 0);
+  const openMap = () => { Object.assign(M.map, { step: 1, q: "", results: null, searching: false, cityOpen: false, details: "", plate: "", unit: "", title: "", err: false, saving: false }); M.sheet = "map"; render(); };
+  const openAuth = () => { M.sheet = null; M.pdp = null; M.auth = { step: 1, mobile: "", code: "", busy: false, end: 0, back: S.tab }; render(false); };
+  const startCd = () => { M.auth.end = Date.now() + 120000; };
+  const ACT = {
+    close: () => { M.sheet = null; M.pdp = null; M.zoom = false; M.name = null; render(); },
+    // product
+    zoom: () => { M.zoom = true; render(); },
+    unzoom: () => { M.zoom = false; render(); },
+    buy: () => {
+      const x = byId(M.pdp);
+      if (!addrOf()) { M.pdp = null; return openMap(); }
+      S.cart[x.id] = step(x); render();
+    },
+    inc: () => { const x = byId(M.pdp); if (maxOf(x) <= 0) return toast("محصول ناموجود است"); S.cart[x.id] = Number(((S.cart[x.id] || 0) + step(x)).toFixed(1)); render(); },
+    dec: () => {
+      const x = byId(M.pdp), q = Number(((S.cart[x.id] || 0) - step(x)).toFixed(1));
+      if (q < step(x) - 1e-9) delete S.cart[x.id]; else S.cart[x.id] = q;
+      render();
+    },
+    cat: () => { const x = byId(M.pdp); M.pdp = null; M.zoom = false; api.openCat(x); },
+    // address
+    addr: () => {
+      if (M.guest) return openMap();
+      M.pick = (addrOf() || {}).id || null; M.sheet = "select"; render();
+    },
+    pick: (d) => { if (!M.changing) { M.pick = +d.id; render(); } },
+    mapopen: openMap,
+    save: () => {
+      if (M.guest) {
+        if (!M.local) return toast("لطفاً یک آدرس انتخاب کنید");
+        M.sheet = null; return openAuth();
+      }
+      if (!M.pick) return toast("لطفاً یک آدرس انتخاب کنید");
+      if (M.pick === M.active) { M.sheet = null; return render(); }
+      M.changing = true; render();
+      setTimeout(() => {
+        const moved = BRANCH[M.pick] !== BRANCH[M.active];
+        M.active = M.pick; M.changing = false; M.sheet = null;
+        if (moved) S.cart = {};
+        render(); toast(moved ? "آدرس با موفقیت تغییر کرد و سبد خرید خالی شد" : "آدرس با موفقیت تغییر کرد");
+      }, 900);
+    },
+    del: (d) => { M.del = +d.id; render(); },
+    delno: () => { if (!M.deleting) { M.del = null; render(); } },
+    delok: () => {
+      M.deleting = true; render();
+      setTimeout(() => {
+        const list = api.addrs(), i = list.findIndex((a) => a.id === M.del);
+        if (i >= 0) list.splice(i, 1);
+        if (M.pick === M.del) M.pick = null;
+        if (M.active === M.del) M.active = list[0] ? list[0].id : null;
+        M.del = null; M.deleting = false; render(); toast("آدرس مورد نظر حذف شد");
+      }, 700);
+    },
+    city: () => { M.map.cityOpen = !M.map.cityOpen; M.map.results = null; render(); },
+    setcity: (d) => { Object.assign(M.map, { city: d.c, cityOpen: false, q: "", results: null, where: `${d.c}، میدان مرکزی شهر` }); render(); },
+    res: (d) => { const [, l] = M.map.results[+d.i]; Object.assign(M.map, { where: l, results: null, q: "" }); render(); },
+    login: () => { M.sheet = null; openAuth(); },
+    mapnext: () => {
+      if (M.guest) {
+        M.local = { id: 0, t: "", l: M.map.where };
+        M.sheet = null; render(); return toast("آدرس انتخاب شد");
+      }
+      M.map.step = 2; render();
+    },
+    mapback: () => { M.map.step = 1; render(); },
+    mapsave: () => {
+      const m = M.map;
+      if (!m.plate) { m.err = true; return render(); }
+      m.saving = true; render();
+      setTimeout(() => {
+        const l = `${m.where}${m.details ? "، " + m.details : ""}${m.plate && m.unit ? `، پلاک:${pd(m.plate)}، واحد:${pd(m.unit)}،` : `، پلاک:${pd(m.plate)}،`}`;
+        const a = { id: Date.now(), t: m.title.trim(), l };
+        api.addrs().push(a); M.active = a.id; m.saving = false; M.sheet = null;
+        render(); toast("موقعیت انتخابی شما با موفقیت ثبت شد.");
+      }, 800);
+    },
+    // login
+    asguest: () => { M.auth = null; api.setTab("home"); },
+    send: () => {
+      const a = M.auth;
+      if (a.mobile.length !== 11) return toast("لطفا شماره موبایل ۱۱ رقمی معتبر وارد کنید.");
+      a.busy = true; render();
+      setTimeout(() => { a.busy = false; a.step = 2; a.code = ""; startCd(); render(); toast("کد تایید به شماره موبایل شما ارسال شد."); }, 700);
+    },
+    editnum: () => { M.auth.step = 1; M.auth.code = ""; render(); },
+    resend: () => {
+      if (M.auth.end > Date.now()) return;
+      M.auth.code = ""; startCd(); render(); toast("کد تایید مجدد ارسال شد.");
+    },
+    verify: () => {
+      const a = M.auth;
+      if (a.code.length < 4) return toast("لطفا کد تایید دریافت شده را وارد کنید.");
+      a.busy = true; render();
+      setTimeout(() => {
+        if (a.code === "00000") { a.busy = false; render(); return toast("کد تایید نامعتبر است."); }
+        const pending = M.guest && M.local;
+        M.guest = false;
+        if (pending) { const n = { id: Date.now(), t: "", l: M.local.l }; api.addrs().push(n); M.active = n.id; M.local = null; }
+        const back = a.back; M.auth = null;
+        if (back) api.setTab(back); else render(false);
+        if (pending) { toast("موقعیت انتخابی شما با موفقیت ثبت شد."); setTimeout(() => toast("ورود شما با موفقیت انجام شد."), 1600); } else toast("ورود شما با موفقیت انجام شد.");
+      }, 700);
+    },
+    namex: () => { M.name = null; render(); toast("برای ثبت سفارش، وارد کردن نام و نام خانوادگی الزامی است"); },
+    namesave: () => {
+      const n = M.name;
+      n.tried = true;
+      if (!n.f.trim() || !n.l.trim()) return render();
+      n.busy = true; render();
+      setTimeout(() => {
+        api.setName(n.f.trim(), n.l.trim());
+        const done = n.done; M.name = null; render(); toast("اطلاعات کاربری ذخیره شد");
+        setTimeout(done, 350);
+      }, 700);
+    },
+    later: () => { M.update = null; render(); },
+    reload: () => location.reload(),
+    store: () => window.open("https://cafebazaar.ir", "_blank", "noopener"),
+    retry: () => {
+      M.retrying = true; render();
+      setTimeout(() => { M.retrying = false; api.retry(); }, 900);
+    },
+  };
+  const onClick = (e) => {
+    const t = e.target.closest("[data-m]");
+    if (t && app().contains(t) && !t.disabled) {
+      const fn = ACT[t.dataset.m];
+      if (fn) { e.stopPropagation(); return fn(t.dataset); }
+    }
+    // Product cards open the details sheet from the image or name; the
+    // counter is its own control.
+    if (e.target.closest("[data-add],[data-sub],[data-c],[data-o],[data-p],.ctr,.cqty,button")) return;
+    const card = e.target.closest("[data-pdp]");
+    if (card) { e.stopPropagation(); M.pdp = +card.dataset.pdp; M.zoom = false; render(); }
+  };
+
+  const sync = () => {
+    const root = app();
+    const cd = root.querySelector("[data-xcd]");
+    clearInterval(cdTimer);
+    if (cd && M.auth) {
+      const tick = () => {
+        const r = Math.max(0, Math.ceil((M.auth.end - Date.now()) / 1000));
+        cd.textContent = pd(`${Math.floor(r / 60)}:${String(r % 60).padStart(2, "0")}`);
+        root.querySelector("[data-xcd-btn]").classList.toggle("ready", !r);
+        if (!r) clearInterval(cdTimer);
+      };
+      tick(); cdTimer = setInterval(tick, 1000);
+    }
+    root.querySelectorAll(".cotp").forEach((l) => {
+      const v = M.auth ? M.auth.code : "";
+      l.querySelectorAll("span").forEach((s, i) => { s.textContent = v[i] ? pd(v[i]) : ""; s.classList.toggle("f", i === Math.min(v.length, 4)); });
+    });
+  };
+  const onInput = (e) => {
+    const el = e.target, k = el.dataset && el.dataset.mi;
+    if (!k) return;
+    const m = M.map;
+    if (k === "q") {
+      m.q = el.value; clearTimeout(searchTimer);
+      if (m.q.trim().length < 3) { if (m.results || m.searching) { m.results = null; m.searching = false; render(); refocus(k); } return; }
+      searchTimer = setTimeout(() => {
+        m.searching = true; render(); refocus(k);
+        setTimeout(() => { m.searching = false; m.results = RESULTS(m.q.trim()); render(); refocus(k); }, 600);
+      }, 500);
+    }
+    if (k === "details" || k === "title") m[k] = el.value;
+    if (k === "plate" || k === "unit") {
+      m[k] = en(el.value); el.value = pd(m[k]);
+      if (k === "plate" && m.err !== !m.plate) { m.err = !m.plate; const l = app().querySelector("[data-plate]"); l.classList.toggle("bad", m.err); l.querySelector("em").textContent = m.err ? "این فیلد الزامی است" : ""; app().querySelector('[data-m="mapsave"]').classList.toggle("dim", m.err); }
+    }
+    if (k === "f" || k === "l") {
+      M.name[k] = el.value;
+      const ok = M.name.f.trim() && M.name.l.trim();
+      app().querySelector('[data-ok="name"]').disabled = !ok;
+      if (el.value.trim()) { el.classList.remove("bad"); app().querySelector(`[data-nerr="${k}"]`).textContent = ""; }
+    }
+    if (k === "mobile") {
+      M.auth.mobile = en(el.value).slice(0, 11); el.value = pd(M.auth.mobile);
+      const v = M.auth.mobile;
+      app().querySelector("[data-merr]").textContent = v.length > 1 && !v.startsWith("09") ? "شماره موبایل وارد شده معتبر نیست" : "";
+      app().querySelector('[data-ok="mobile"]').disabled = v.length !== 11;
+    }
+    if (k === "code") {
+      M.auth.code = en(el.value).slice(0, 5); el.value = M.auth.code; sync();
+      if (M.auth.code.length === 5) { el.blur(); setTimeout(() => M.auth && M.auth.code.length === 5 && !M.auth.busy && ACT.verify(), 300); }
+    }
+  };
+  const refocus = (k) => {
+    const i = app().querySelector(`[data-mi="${k}"]`);
+    if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+  };
+  const onKey = (e) => { if (e.key === "Enter" && e.target.dataset && e.target.dataset.mi === "mobile" && M.auth.mobile.length === 11) ACT.send(); };
+
+  if (qs.has("pdp")) M.pdp = +qs.get("pdp") || api.P[0].id;
+  if (qs.has("addr")) setTimeout(() => ACT.addr(), 0);
+
+  return {
+    screen: null,
+    overlay,
+    noTabs: () => !!M.auth,
+    onTab: () => { M.sheet = null; M.pdp = null; },
+    bind: (root) => { root.addEventListener("click", onClick, true); root.addEventListener("input", onInput); root.addEventListener("keydown", onKey); },
+    after: sync,
+    header,
+    login: openAuth,
+    // Returns true when it stepped in; `done` runs once the name is saved.
+    needName: (done) => {
+      const [f, l] = api.getName();
+      if (f.trim() && l.trim()) return false;
+      M.name = { f, l, tried: false, busy: false, done }; render(); return true;
+    },
+    errorCard, skGrid, skHome, skOrders,
   };
 };
 
@@ -2849,6 +3477,7 @@ window.MARKET_PROFILE = (api) => {
   S.cart = Object.fromEntries(Object.entries(S.cart).filter(([id]) => byId(+id)));
   if (qs.get("tab")) S.tab = qs.get("tab");
   if (qs.has("empty")) S.cart = {};
+  let LOADING = qs.has("loading"), ERR = qs.has("error");
   const save = () => localStorage.setItem(KEY, JSON.stringify(S));
 
   const cartCount = () => Object.values(S.cart).reduce((a, b) => a + b, 0);
@@ -2876,7 +3505,7 @@ window.MARKET_PROFILE = (api) => {
   };
 
   const pcard = (x) => `
-    <div class="pc">
+    <div class="pc" data-pdp="${x.id}">
       <div class="img">${pimg(x)}${x.off ? `<span class="off">${fa(x.off)}٪</span>` : ""}${counter(x)}</div>
       <div class="nm">${x.n}</div>
       <div class="meta">${low(x) ? `<span class="low">فقط ${fa(x.max)} عدد مانده</span>` : unitOf(x)}</div>
@@ -2884,7 +3513,7 @@ window.MARKET_PROFILE = (api) => {
     </div>`;
 
   const mini = (x) => `
-    <div class="mini">
+    <div class="mini" data-pdp="${x.id}">
       <div class="img">${pimg(x)}${x.off ? `<span class="off">${fa(x.off)}٪</span>` : ""}${counter(x)}</div>
       <div class="nm">${x.n}</div>
       <b class="mp">${fa(x.p)}<small>تومان</small></b>
@@ -2930,7 +3559,7 @@ window.MARKET_PROFILE = (api) => {
       ${secH("دوباره بخر", "سفارش‌های قبلی")}
       <div class="hs reord">${ORDERS[1].items.concat(ORDERS[2].items).slice(0, 8).map((id) => {
         const x = byId(id);
-        return `<div class="ro"><span class="ro-img">${pimg(x)}</span><b>${fa(x.p)}</b>${S.cart[id] ? `<span class="ro-add on">${fa(S.cart[id])}</span>` : `<button class="ro-add" data-add="${id}">${ic("plus", 14, 2.8)}</button>`}</div>`;
+        return `<div class="ro" data-pdp="${id}"><span class="ro-img">${pimg(x)}</span><b>${fa(x.p)}</b>${S.cart[id] ? `<span class="ro-add on">${fa(S.cart[id])}</span>` : `<button class="ro-add" data-add="${id}">${ic("plus", 14, 2.8)}</button>`}</div>`;
       }).join("")}</div>
     </section>`;
 
@@ -3029,7 +3658,7 @@ window.MARKET_PROFILE = (api) => {
         <span class="brandB">${mark(26)}</span>
         <div class="grow">
           <span class="mor wordB">مادر مارکت</span>
-          <button class="locB">${ic("pin", 14, 2.2)}منزل، خیابان ولیعصر${ic("down", 13, 2.6)}</button>
+          ${MEXT ? MEXT.header() : `<button class="locB">${ic("pin", 14, 2.2)}منزل، خیابان ولیعصر${ic("down", 13, 2.6)}</button>`}
         </div>
         <button class="round">${ic("bell", 20)}<i class="dot"></i></button>
       </div>
@@ -3213,7 +3842,8 @@ window.MARKET_PROFILE = (api) => {
   };
 
   const HOMES = { vA: homeA, vB: homeB, vC: homeC, vD: homeD, vE: () => homeE(), vF: () => homeE(catsF), vG: homeG, vH: homeG };
-  const home = () => HOMES[V]();
+  // ?loading shows the skeletons for a moment, ?error the failed-query card.
+  const home = () => MEXT && LOADING ? MEXT.skHome() : MEXT && ERR ? `${headerB(false)}${MEXT.errorCard()}` : HOMES[V]();
 
   // ---------- other tabs ----------
   const cart = () => {
@@ -3393,7 +4023,7 @@ window.MARKET_PROFILE = (api) => {
   const HOT = ["شیر", "برنج", "روغن", "تخمه", "پنیر", "انار", "ماست", "چای"];
   let RECENT = ["پنیر پیتزا", "روغن زیتون", "تافی"];
 
-  const grid = (list) => list.length
+  const grid = (list) => MEXT && LOADING ? MEXT.skGrid() : MEXT && ERR ? MEXT.errorCard() : list.length
     ? `<div class="pgrid">${list.map(pcard).join("")}</div><div class="pend">${ic("check", 15, 2.4)} همه کالاها رو دیدی</div>`
     : "";
   const toolbar = (n) => `
@@ -3500,15 +4130,26 @@ window.MARKET_PROFILE = (api) => {
     render: (keep) => render(keep),
     setTab: (t) => { S.tab = t; VIEWS.length = 0; EXTS.forEach((x) => x.onTab && x.onTab(t)); render(false); },
     placed: (...a) => EXTS.forEach((x) => x.placed && x.placed(...a)),
+    mark, P,
+    addrs: () => (PEXT ? PEXT.addrs() : []),
+    getName: () => (PEXT ? PEXT.getName() : ["سارا", "محمدی"]),
+    setName: (f, l) => PEXT && PEXT.setName(f, l),
+    openCat: (x) => {
+      const c = D.categories.find((k) => catItems(k.id).some((y) => y.id === x.id)) || D.categories[0];
+      S.tab = "home"; VIEWS.push({ t: "cat", id: c.id, sub: null }); SORT = null; render(false);
+    },
+    retry: () => { ERR = false; render(false); },
+    needName: (done) => (MEXT ? MEXT.needName(done) : false),
   };
   const EXT = PLP && window.MARKET_CART ? window.MARKET_CART(API) : null;
   const OEXT = PLP && window.MARKET_ORDERS ? window.MARKET_ORDERS(API) : null;
   const PEXT = PLP && window.MARKET_PROFILE ? window.MARKET_PROFILE(API) : null;
-  const EXTS = [EXT, OEXT, PEXT].filter(Boolean);
+  const MEXT = PLP && window.MARKET_MORE ? window.MARKET_MORE(API) : null;
+  const EXTS = [EXT, OEXT, PEXT, MEXT].filter(Boolean);
   const profileScreen = PEXT ? PEXT.screen : profile;
   const SCREENS = {
     home, cart: EXT ? EXT.screen : cart,
-    orders: OEXT ? OEXT.screen : orders, profile: OEXT ? () => OEXT.profile(profileScreen) : profileScreen,
+    orders: OEXT ? () => (MEXT && LOADING ? MEXT.skOrders() : OEXT.screen()) : orders, profile: OEXT ? () => OEXT.profile(profileScreen) : profileScreen,
   };
 
   const app = document.getElementById("app");
@@ -3619,6 +4260,7 @@ window.MARKET_PROFILE = (api) => {
 
   render(false);
   live();
+  if (LOADING) setTimeout(() => { LOADING = false; render(true); app.querySelector(".scroll").classList.add("xreveal"); }, 1600);
 })();
 
 </script>

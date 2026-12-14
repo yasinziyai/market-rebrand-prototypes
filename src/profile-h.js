@@ -20,9 +20,10 @@ window.MARKET_PROFILE = (api) => {
   const tm = (n) => `${fa(n)}<small>تومان</small>`;
 
   // ---------- data ----------
+  const NONAME = new URLSearchParams(location.search).has("noname");
   const PS = {
     page: null, sheet: null,
-    first: "سارا", last: "محمدی", mobile: "09123456789", ef: "", el: "",
+    first: NONAME ? "" : "سارا", last: NONAME ? "" : "محمدی", mobile: "09123456789", ef: "", el: "",
     balance: 1250000, wdVisible: true,
     addrs: [
       { id: 1, t: "خانه", l: "تهران، خیابان ولیعصر، بالاتر از پارک ساعی، کوچه ۱۲، پلاک ۸، واحد ۳" },
@@ -363,7 +364,7 @@ window.MARKET_PROFILE = (api) => {
       PS.sheet = null; render(); toast("موقعیت انتخابی شما با موفقیت ثبت شد.");
     },
     deladdr: (d) => { PS.del = +d.id; PS.sheet = "deladdr"; render(); },
-    delok: () => { PS.addrs = PS.addrs.filter((a) => a.id !== PS.del); PS.sheet = null; render(); toast("آدرس مورد نظر حذف شد"); },
+    delok: () => { PS.addrs.splice(PS.addrs.findIndex((a) => a.id === PS.del), 1); PS.sheet = null; render(); toast("آدرس مورد نظر حذف شد"); },
     logout: () => { PS.sheet = "logout"; render(); },
     logoutok: () => { PS.sheet = null; S.cart = {}; api.setTab("home"); },
   };
@@ -412,5 +413,8 @@ window.MARKET_PROFILE = (api) => {
     onTab: (t) => { if (t !== "profile") { PS.page = null; PS.sheet = null; } },
     bind: (root) => { root.addEventListener("click", onClick, true); root.addEventListener("input", onInput); },
     after: sync,
+    addrs: () => PS.addrs,
+    getName: () => [PS.first, PS.last],
+    setName: (f, l) => { PS.first = f; PS.last = l; },
   };
 };

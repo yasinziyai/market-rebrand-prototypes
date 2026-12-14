@@ -21,6 +21,7 @@ Query params:
 - `?empty` starts with an empty cart.
 - In H: `?tab=checkout` opens the checkout, `?guest` starts signed out, `?warn` shows the payment-method warning, `?tab=profile&returns` opens «مرجوعی‌های من». On the OTP step, `000000` shows the wrong-code error; discount codes starting with `madar` or `yalda` apply.
 - `?still` turns off the slider autoplay.
+- Also in H: tap any product for its details sheet, tap the address under the logo for the address picker. `?auth` opens the login page (code `00000` is wrong), `?noaddr` starts with no address, `?noname` asks for a name before checkout, `?loading` shows the skeletons, `?error` the failed-query card, `?offline` the network banner, `?update`, `?update=force` or `?ota` the update modals, `?pdp=<id>` opens a product.
 
 ## E — Quiet
 
@@ -43,7 +44,7 @@ Query params:
 - `src/f-cats.css` holds the category row for F.
 - `src/plp.css` holds the PLP screens in H: category, search and section lists.
 - `src/cart-h.js` and `src/cart-h.css` hold H's cart and checkout. The rules follow `app/market/(tabs)/cart/index.tsx` and `checkout.tsx`.
-- `src/profile-h.js` and `src/profile-h.css` hold H's profile. The rules follow `app/market/(tabs)/profile`.
+- `src/profile-h, more-h.js` and `src/profile-h.css` hold H's profile. The rules follow `app/market/(tabs)/profile`.
 - `src/orders-h.js` and `src/orders-h.css` hold H's orders, returns and feedback. The rules follow `components/orders`, `components/returns` and `app/market/(tabs)/orders`.
 - `src/data.js` is the catalogue snapshot. Regenerate it with `python3 -I tools/gen.py home.json cats.json > src/data.js`.
 - `assets/` holds the fonts and the Hami card image, copied from the app.
