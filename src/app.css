@@ -409,3 +409,9 @@ img { display: block; }
 .vG .mini .add { width: 28px; height: 28px; bottom: 6px; left: 6px; }
 .vG .mini .ctr { height: 28px; bottom: 6px; left: 6px; right: 6px; justify-content: space-between; }
 .vG .mini .ctr button { width: 24px; height: 24px; }
+/* G: the counter is a white rounded square with a soft shadow, not a circle */
+.vG .add { width: 34px; height: 34px; border-radius: 12px; box-shadow: 0 4px 14px -4px rgba(20, 33, 58, .16); }
+.vG .ctr { height: 34px; border-radius: 12px; box-shadow: 0 4px 14px -4px rgba(20, 33, 58, .18); }
+.vG .ctr button { border-radius: 9px; }
+.vG .mini .add { width: 30px; height: 30px; border-radius: 10px; }
+.vG .mini .ctr { height: 30px; border-radius: 10px; }
