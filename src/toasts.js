@@ -33,9 +33,9 @@
       html: (m, t) => `<div class="t2 ${t}" role="alert">${ring(t)}<span class="tx">${m}</span><span class="x" aria-label="بستن">${svg('<path d="M6 6l12 12M18 6L6 18"/>', 2.2)}</span><span class="run"></span></div>`,
     },
     {
-      k: 3, name: "روی تب‌بار", tag: "جای جدید",
-      about: "پایین صفحه، از دل تب‌بار بالا میاد و هم‌عرض اون می‌شینه. شستِ کاربر همون‌جاست. جایی که تب‌بار نیست (پرداخت) می‌ره لبه‌ی پایین.",
-      html: (m, t, bare) => `<div class="t3 ${t}" role="alert" style="${bare ? "bottom:24px" : ""}"><b>${svg(ic[t], 2.6)}</b><span>${m}</span></div>`,
+      k: 3, name: "نوار تیره", tag: "پررنگ‌تر",
+      about: "بالای صفحه، هم‌عرض تب‌بار. یه دایره‌ی پر به رنگ نوع پیام با علامتش، سمت راست. از نخ پررنگ‌تره و نوع پیام از دور معلومه.",
+      html: (m, t) => `<div class="t3 ${t}" role="alert"><b>${svg(ic[t], 2.6)}</b><span>${m}</span></div>`,
     },
   ];
 
@@ -53,7 +53,6 @@
         <button data-t="err">خطا</button>
         <button data-t="info">اطلاع</button>
         <button data-t="long">متن بلند</button>
-        ${d.k === 3 ? '<button data-bare>در صفحه‌ی پرداخت</button>' : ""}
       </div>
     </section>`).join("");
 
@@ -63,7 +62,7 @@
     const layer = col.querySelector(".tl");
     const [m, t] = MSG[key];
     clearTimeout(timers.get(col));
-    layer.innerHTML = d.html(m, t, col.dataset.bare === "1");
+    layer.innerHTML = d.html(m, t);
     const el = layer.firstElementChild;
     const hide = () => { el.classList.add("out"); setTimeout(() => el.remove(), 180); };
     el.addEventListener("click", hide);
@@ -74,14 +73,6 @@
     const b = e.target.closest("button");
     if (!b) return;
     const col = b.closest(".t-col");
-    if (b.hasAttribute("data-bare")) {
-      const on = col.dataset.bare !== "1";
-      col.dataset.bare = on ? "1" : "";
-      col.querySelector("iframe").src = on ? "h-tidy.html?still&tab=checkout" : "h-tidy.html?still";
-      b.textContent = on ? "برگشت به خانه" : "در صفحه‌ی پرداخت";
-      setTimeout(() => show(col, "err"), 400);
-      return;
-    }
     show(col, b.dataset.t);
   });
 
