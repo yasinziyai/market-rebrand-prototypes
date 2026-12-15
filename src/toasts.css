@@ -1,0 +1,58 @@
+/* Toast directions for H. The app's toast is components/ui/Toast.tsx via
+   context/ToastContext.tsx: one toast at a time, 3s auto-hide, tap to hide.
+   The market only uses success / error / info. */
+body.tpage { overflow: auto; height: auto; background: #E9EEF4; }
+.t-head { max-width: 1180px; margin: 0 auto; padding: 28px 20px 8px; }
+.t-head h1 { font-size: 24px; color: var(--ink); }
+.t-head p { margin-top: 6px; color: var(--ink2); font-size: 13px; line-height: 1.9; }
+.t-grid { max-width: 1180px; margin: 0 auto; padding: 16px 20px 48px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; }
+.t-col h2 { font-size: 15px; font-weight: 800; color: var(--ink); }
+.t-col h2 span { color: var(--muted); font-weight: 600; margin-left: 6px; }
+.t-col > p { margin: 4px 0 12px; font-size: 12px; line-height: 1.9; color: var(--ink2); min-height: 46px; }
+.t-phone { position: relative; width: 360px; max-width: 100%; height: 740px; margin: 0 auto; border-radius: 36px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 8px #fff, 0 30px 60px -30px rgba(20, 45, 90, .45); }
+.t-phone iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.t-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+.t-btns button { height: 36px; padding: 0 14px; border-radius: 12px; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; box-shadow: 0 0 0 1px var(--line); }
+.t-btns button:active { transform: scale(.97); }
+
+/* shared: the layer above the phone and the exit */
+.tl { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+.tl > * { pointer-events: auto; cursor: pointer; text-wrap: balance; }
+.tl .out { opacity: 0 !important; transition: opacity .18s ease-out, transform .18s ease-out; }
+
+/* ---------- 1: thread. The ink pill we have, sized to its text, with a
+   short coloured thread like the tab bar's. ---------- */
+.t1 { position: absolute; top: 54px; left: 0; right: 0; margin: 0 auto; width: max-content; max-width: calc(100% - 40px); display: flex; align-items: center; gap: 10px; padding: 11px 16px 11px 18px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.75; box-shadow: 0 16px 30px -14px rgba(20, 33, 58, .55); animation: t1in .26s cubic-bezier(.2, .8, .2, 1); }
+.t1 i { width: 3px; height: 16px; border-radius: 2px; flex-shrink: 0; background: var(--tc); }
+.t1.ok { --tc: var(--l500); }
+.t1.err { --tc: #FF7A6B; }
+.t1.info { --tc: var(--b300); }
+.t1.out { transform: translateY(-8px); }
+@keyframes t1in { from { opacity: 0; transform: translateY(-12px); } }
+
+/* ---------- 2: white slip. Quiet white card with a plain glyph and a
+   hairline that runs down the 3 seconds. ---------- */
+.t2 { position: absolute; top: 50px; left: 16px; right: 16px; padding: 13px 14px 14px 12px; border-radius: 18px; background: #fff; overflow: hidden; display: flex; align-items: flex-start; gap: 10px; color: var(--ink); font-size: 12.5px; font-weight: 700; line-height: 1.75; box-shadow: 0 0 0 1px rgba(20, 45, 90, .06), 0 22px 40px -18px rgba(20, 45, 90, .5); animation: t2in .28s cubic-bezier(.2, .8, .2, 1); }
+.t2 svg { width: 20px; height: 20px; margin-top: 1px; color: var(--tc); }
+.t2 .tx { flex: 1; }
+.t2 .x { width: 20px; height: 20px; margin-top: 1px; color: var(--faint); display: grid; place-items: center; }
+.t2 .x svg { width: 14px; height: 14px; margin: 0; color: inherit; }
+.t2 .run { position: absolute; right: 0; left: 0; bottom: 0; height: 2.5px; background: var(--tc); transform-origin: right; animation: t2run 3s linear forwards; }
+.t2.ok { --tc: var(--l600); }
+.t2.err { --tc: #E5483A; }
+.t2.info { --tc: var(--b600); }
+.t2.out { transform: translateY(-8px) scale(.98); }
+.still .t2 .run { animation: none; transform: scaleX(.62); }
+@keyframes t2in { from { opacity: 0; transform: translateY(-14px) scale(.98); } }
+@keyframes t2run { to { transform: scaleX(0); } }
+
+/* ---------- 3: dock. Comes up from the tab bar and sits on top of it,
+   same width; drops to the bottom edge where the tab bar is hidden. ---------- */
+.t3 { position: absolute; left: 16px; right: 16px; bottom: 90px; min-height: 50px; padding: 11px 14px; border-radius: 18px; background: var(--ink); color: #fff; display: flex; align-items: center; gap: 11px; font-size: 12.5px; font-weight: 700; line-height: 1.75; box-shadow: 0 18px 34px -16px rgba(20, 33, 58, .6); animation: t3in .28s cubic-bezier(.2, .8, .2, 1); }
+.t3 b { width: 22px; height: 22px; border-radius: 11px; flex-shrink: 0; display: grid; place-items: center; background: var(--tc); color: var(--tk, #fff); }
+.t3 b svg { width: 13px; height: 13px; }
+.t3.ok { --tc: var(--l500); --tk: var(--ink); }
+.t3.err { --tc: #E5483A; }
+.t3.info { --tc: var(--b400); }
+.t3.out { transform: translateY(10px); }
+@keyframes t3in { from { opacity: 0; transform: translateY(16px); } }
